@@ -25,6 +25,9 @@ def runpm(
     opf_flow_lim: str = "S",
     pm_tol: float = 1e-08,
     pdm_dev_mode: bool = False,
+    init_vm_pu: str = "flat",
+    init_va_degree: str = "flat",
+    init_pq: str = "flat",
     **kwargs,
 ) -> None: ...
 def runpm_dc_opf(
@@ -45,6 +48,9 @@ def runpm_dc_opf(
     pm_file_path: str | None = None,
     pm_tol: float = 1e-08,
     pdm_dev_mode: bool = False,
+    init_vm_pu: str = "flat",
+    init_va_degree: str = "flat",
+    init_pq: str = "flat",
     **kwargs,
 ) -> None: ...
 def runpm_ac_opf(
@@ -65,6 +71,34 @@ def runpm_ac_opf(
     opf_flow_lim: str = "S",
     pm_tol: float = 1e-08,
     pdm_dev_mode: bool = False,
+    init_vm_pu: str = "flat",
+    init_va_degree: str = "flat",
+    init_pq: str = "flat",
+    **kwargs,
+) -> None: ...
+def runpm_redispatch(
+    net: pandapowerNet,
+    redispatch_cost: bool = False,
+    pp_to_pm_callback: Callable[..., Incomplete] | None = None,
+    calculate_voltage_angles: bool = True,
+    trafo_model: str = "t",
+    delta: float = 1e-08,
+    trafo3w_losses: str = "hv",
+    check_connectivity: bool = True,
+    pm_model: str = "ACPPowerModel",
+    pm_solver: str = "ipopt",
+    correct_pm_network_data: bool = True,
+    silence: bool = True,
+    pm_time_limits: Mapping[str, float] | None = None,
+    pm_log_level: int = 0,
+    pm_file_path: str | None = None,
+    delete_buffer_file: bool = True,
+    opf_flow_lim: str = "S",
+    pm_tol: float = 1e-08,
+    pdm_dev_mode: bool = False,
+    init_vm_pu: str = "results",
+    init_va_degree: str = "results",
+    init_pq: str = "results",
     **kwargs,
 ) -> None: ...
 def runpm_tnep(

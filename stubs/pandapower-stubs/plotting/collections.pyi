@@ -1,4 +1,4 @@
-from collections.abc import Callable, Collection as abc_Collection, Iterable
+from collections.abc import Callable, Collection as abc_Collection, Iterable, Mapping
 from typing import Any, Literal, Self
 from typing_extensions import deprecated
 
@@ -202,6 +202,7 @@ def create_load_collection(
     infofunc: Callable[[int], tuple[str, Int]] | None = None,
     orientation: Float = ...,
     picker: bool = False,
+    unique_angles: Mapping[int, Mapping[str, Any]] | None = None,
     **kwargs,
 ) -> tuple[PatchCollection, LineCollection]: ...
 def create_gen_collection(
@@ -211,6 +212,9 @@ def create_gen_collection(
     infofunc: Callable[[int], tuple[str, Int]] | None = None,
     orientation: Float = ...,
     picker: bool = False,
+    patch_type: ScalarOrVector[str] | None = None,
+    unique_angles: Mapping[int, Mapping[str, Any]] | None = None,
+    draw_by_type: bool = False,
     **kwargs,
 ) -> tuple[PatchCollection, LineCollection]: ...
 def create_sgen_collection(
@@ -220,6 +224,9 @@ def create_sgen_collection(
     infofunc: Callable[[int], tuple[str, Int]] | None = None,
     orientation: Float = ...,
     picker: bool = False,
+    patch_type: ScalarOrVector[str] | None = None,
+    unique_angles: Mapping[int, Mapping[str, Any]] | None = None,
+    draw_by_type: bool = False,
     **kwargs,
 ) -> tuple[PatchCollection, LineCollection]: ...
 def create_storage_collection(

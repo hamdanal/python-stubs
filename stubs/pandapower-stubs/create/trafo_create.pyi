@@ -4,7 +4,7 @@ import numpy as np
 
 from pandapower._typing import Array1D, Bool, Float, Int, ScalarOrVector
 from pandapower.auxiliary import pandapowerNet
-from pandapower.pp_types import HVLVType, HVMVLVType, TapChangerWithTabularType
+from pandapower.pp_types import HVLVType, HVMVLVType, TapChangerType, TapChangerWithTabularType
 
 def create_transformer(
     net: pandapowerNet,
@@ -24,6 +24,7 @@ def create_transformer(
     pt_percent: Float = ...,
     oltc: Bool = False,
     xn_ohm: Float = ...,
+    rn_ohm: Float = ...,
     tap2_pos: Int | float = ...,  # float because default value is nan
     **kwargs,
 ) -> np.int64: ...
@@ -45,6 +46,7 @@ def create_transformers(
     pt_percent: ScalarOrVector[Float] = ...,
     oltc: ScalarOrVector[Bool] = False,
     xn_ohm: ScalarOrVector[Float] = ...,
+    rn_ohm: ScalarOrVector[Float] = ...,
     tap2_pos: ScalarOrVector[Int] | float = ...,  # float because default value is nan
     **kwargs,
 ) -> Array1D[np.int64]: ...
@@ -59,7 +61,7 @@ def create_transformer_from_parameters(
     vk_percent: Float,
     pfe_kw: Float,
     i0_percent: Float,
-    shift_degree: Float = 0,
+    shift_degree: Float = 0.0,
     tap_side: HVLVType | None = None,
     tap_neutral: Int | float = ...,  # float because default value is nan
     tap_max: Int | float = ...,  # float because default value is nan
@@ -85,6 +87,7 @@ def create_transformer_from_parameters(
     oltc: Bool = False,
     tap_dependency_table: Bool = False,
     xn_ohm: Float = ...,
+    rn_ohm: Float = ...,
     tap2_side: HVLVType | None = None,
     tap2_neutral: Int | float = ...,  # float because default value is nan
     tap2_max: Int | float = ...,  # float because default value is nan
@@ -92,7 +95,7 @@ def create_transformer_from_parameters(
     tap2_step_percent: Float = ...,
     tap2_step_degree: Float = ...,
     tap2_pos: Int | float = ...,  # float because default value is nan
-    tap2_changer_type: TapChangerWithTabularType | None = None,
+    tap2_changer_type: TapChangerType | None = None,
     **kwargs,
 ) -> np.int64: ...
 def create_transformers_from_parameters(
@@ -106,7 +109,7 @@ def create_transformers_from_parameters(
     vk_percent: ScalarOrVector[Float],
     pfe_kw: ScalarOrVector[Float],
     i0_percent: ScalarOrVector[Float],
-    shift_degree: ScalarOrVector[Float] = 0,
+    shift_degree: ScalarOrVector[Float] = 0.0,
     tap_side: ScalarOrVector[HVLVType] | None = None,
     tap_neutral: ScalarOrVector[Int] | float = ...,  # float because default value is nan
     tap_max: ScalarOrVector[Int] | float = ...,  # float because default value is nan
@@ -132,6 +135,7 @@ def create_transformers_from_parameters(
     oltc: ScalarOrVector[Bool] = False,
     tap_dependency_table: ScalarOrVector[Bool] = False,
     xn_ohm: ScalarOrVector[Float] = ...,
+    rn_ohm: ScalarOrVector[Float] = ...,
     tap2_side: ScalarOrVector[HVLVType] | None = None,
     tap2_neutral: ScalarOrVector[Int] | float = ...,  # float because default value is nan
     tap2_max: ScalarOrVector[Int] | float = ...,  # float because default value is nan
@@ -139,7 +143,7 @@ def create_transformers_from_parameters(
     tap2_step_percent: ScalarOrVector[Float] = ...,
     tap2_step_degree: ScalarOrVector[Float] = ...,
     tap2_pos: ScalarOrVector[Int] | float = ...,  # float because default value is nan
-    tap2_changer_type: ScalarOrVector[TapChangerWithTabularType] | None = None,
+    tap2_changer_type: ScalarOrVector[TapChangerType] | None = None,
     **kwargs,
 ) -> Array1D[np.int64]: ...
 def create_transformer3w(

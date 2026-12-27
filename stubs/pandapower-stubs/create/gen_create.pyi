@@ -25,7 +25,7 @@ def create_gen(
     id_q_capability_characteristic: Int | None = None,
     reactive_capability_curve: Bool = False,
     curve_style: str | None = None,
-    controllable: Bool | float = ...,  # float because default value is nan
+    controllable: Bool | None = None,
     vn_kv: Float = ...,
     xdss_pu: Float = ...,
     rdss_ohm: Float = ...,
@@ -56,7 +56,7 @@ def create_gens(
     id_q_capability_characteristic: ScalarOrVector[Int] | None = None,
     reactive_capability_curve: ScalarOrVector[Bool] = False,
     curve_style: ScalarOrVector[str] | None = None,
-    controllable: ScalarOrVector[Bool] | float = ...,  # float because default value is nan
+    controllable: ScalarOrVector[Bool] | None = None,
     vn_kv: ScalarOrVector[Float] = ...,
     xdss_pu: ScalarOrVector[Float] = ...,
     rdss_ohm: ScalarOrVector[Float] = ...,

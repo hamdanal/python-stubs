@@ -34,6 +34,8 @@ class FromJsonKwds(TypedDict, total=False, closed=True):  # keep inline with pan
     drop_invalid_geodata: bool  # = False
     omit_tables: Iterable[str] | None  # = None
     omit_modules: Iterable[str] | None  # = None
+    ignore_version_conflicts: bool  # = False
+    skip_checks: bool  # = False
 
 @type_check_only
 class SupportsToWkt(Protocol):

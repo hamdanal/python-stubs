@@ -1,13 +1,10 @@
 from collections.abc import Collection
-from typing import Final
 
 import numpy as np
 
 from pandapower._typing import Array1D, Bool, Float, Int, ScalarOrVector
 from pandapower.auxiliary import pandapowerNet
 from pandapower.pp_types import BusType
-
-BUSBAR_WARNING: Final[str]
 
 def create_bus(
     net: pandapowerNet,
