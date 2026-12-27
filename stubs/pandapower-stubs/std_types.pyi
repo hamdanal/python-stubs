@@ -1,5 +1,6 @@
 from _typeshed import SupportsItems
-from typing import Any, Literal, TypedDict, overload, type_check_only
+from typing import Any, Literal, overload, type_check_only
+from typing_extensions import TypedDict
 
 import pandas as pd
 
@@ -91,7 +92,7 @@ type _StdTrafo3wTypes = dict[str, _StdTrafo3wType]
 type _StdFuseTypes = dict[str, _StdFuseType]
 
 @type_check_only
-class _StdTypes(TypedDict):
+class _StdTypes(TypedDict, closed=True):
     line: _StdLineTypes
     line_dc: _StdLineDcTypes
     trafo: _StdTrafoTypes

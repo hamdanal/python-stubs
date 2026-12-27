@@ -1,65 +1,11 @@
-from collections.abc import Callable, Iterable
-from typing import Literal, overload
+from collections.abc import Mapping
+from typing_extensions import TypeVar
 
 from django.contrib.postgres.fields import HStoreField as DjangoHStoreField
-from django.db.models.fields import _ErrorMessagesToOverride, _ValidatorCallable
 
-class HStoreField[T: dict[str, str | None] | None](DjangoHStoreField[T]):
+_ST_HStore_contra = TypeVar("_ST_HStore_contra", contravariant=True, default=Mapping[str, str | None])
+_GT_HStore_co = TypeVar("_GT_HStore_co", covariant=True, default=dict[str, str | None])
+
+class HStoreField(DjangoHStoreField[_ST_HStore_contra, _GT_HStore_co]):
     uniqueness: list[str | tuple[str, ...]] | None
     required: list[str] | None
-    @overload
-    def __init__(
-        self: HStoreField[dict[str, str | None]],
-        verbose_name: str | bytes | None = None,
-        name: str | None = None,
-        *,
-        primary_key: bool = False,
-        max_length: int | None = None,
-        unique: bool = False,
-        blank: bool = False,
-        null: Literal[False] = False,
-        db_index: bool = False,
-        default: T | Callable[[], T] | None = ...,
-        editable: bool = True,
-        auto_created: bool = False,
-        serialize: bool = True,
-        unique_for_date: str | None = None,
-        unique_for_month: str | None = None,
-        unique_for_year: str | None = None,
-        choices: Iterable[tuple[T, str] | tuple[str, Iterable[tuple[T, str]]]] | None = None,
-        help_text: str = "",
-        db_column: str | None = None,
-        db_tablespace: str | None = None,
-        validators: Iterable[_ValidatorCallable] = (),
-        error_messages: _ErrorMessagesToOverride | None = None,
-        uniqueness: list[str | tuple[str, ...]] | None = None,
-        required: list[str] | None = None,
-    ) -> None: ...
-    @overload
-    def __init__(
-        self: HStoreField[dict[str, str | None] | None],
-        verbose_name: str | bytes | None = None,
-        name: str | None = None,
-        *,
-        primary_key: bool = False,
-        max_length: int | None = None,
-        unique: bool = False,
-        blank: bool = False,
-        null: Literal[True],
-        db_index: bool = False,
-        default: T | Callable[[], T] | None = ...,
-        editable: bool = True,
-        auto_created: bool = False,
-        serialize: bool = True,
-        unique_for_date: str | None = None,
-        unique_for_month: str | None = None,
-        unique_for_year: str | None = None,
-        choices: Iterable[tuple[T, str] | tuple[str, Iterable[tuple[T, str]]]] | None = None,
-        help_text: str = "",
-        db_column: str | None = None,
-        db_tablespace: str | None = None,
-        validators: Iterable[_ValidatorCallable] = (),
-        error_messages: _ErrorMessagesToOverride | None = None,
-        uniqueness: list[str | tuple[str, ...]] | None = None,
-        required: list[str] | None = None,
-    ) -> None: ...

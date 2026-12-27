@@ -1,6 +1,7 @@
 from _typeshed import Incomplete
 from typing import Self
 
+from django.db.models import Field
 from django.db.models.expressions import Case, Col, Expression, F
 from django.db.models.sql.compiler import SQLCompiler
 
@@ -12,7 +13,7 @@ class HStoreValue(Expression):
 
 class HStoreColumn(Col):
     alias: str
-    target: str
+    target: Field
     hstore_key: str
 
     def __init__(self, alias: str, target: str, hstore_key: str) -> None: ...
@@ -22,7 +23,7 @@ class HStoreColumn(Col):
 class HStoreRef(F):
     key: str
     def __init__(self, name: str, key: str) -> None: ...
-    def resolve_expression(  # type: ignore[override]
+    def resolve_expression(
         self,
         query: Incomplete = None,
         allow_joins: bool = True,
@@ -34,7 +35,7 @@ class HStoreRef(F):
 class DateTimeEpochColumn(Col): ...
 
 class DateTimeEpoch(F):
-    def resolve_expression(  # type: ignore[override]
+    def resolve_expression(
         self,
         query: Incomplete = None,
         allow_joins: bool = True,

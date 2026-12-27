@@ -1,7 +1,8 @@
 from collections.abc import Sequence
 from typing import Any
 
-from django.db.models import Combinable, Index
+from django.db.models import Index
+from django.db.models.expressions import Combinable
 
 class ConditionalUniqueIndex(Index):
     sql_create_index: str

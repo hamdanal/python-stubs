@@ -3,7 +3,7 @@ from collections.abc import Collection
 from typing import Any, Literal
 
 import numpy as np
-from scipy.sparse import csr_matrix  # type: ignore[import-untyped]
+from scipy.sparse import csr_matrix  # type: ignore[import-untyped] # pyrefly:ignore[untyped-import]
 
 from pandapower._typing import Array1D, Array2D
 from pandapower.auxiliary import pandapowerNet

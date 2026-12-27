@@ -3,7 +3,6 @@ from _typeshed import Incomplete
 from django.db.migrations.operations.models import CreateModel
 
 class PostgresCreateMaterializedViewModel(CreateModel):
-    serialization_expand_args: Incomplete
     view_options: Incomplete
     def __init__(
         self,

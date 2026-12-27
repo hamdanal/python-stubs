@@ -1,7 +1,6 @@
 from django.db.migrations.operations.base import Operation
 
 class ApplyState(Operation):
-    reduces_to_sql: bool
     state_operation: Operation
     def __init__(self, state_operation: Operation) -> None: ...
     def deconstruct(self): ...

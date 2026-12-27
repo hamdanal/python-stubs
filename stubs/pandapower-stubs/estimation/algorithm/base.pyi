@@ -2,7 +2,7 @@ from _typeshed import Incomplete
 
 from pandapower.estimation.ppc_conversion import ExtendedPPCI
 
-__all__ = ["WLSAlgorithm", "WLSZeroInjectionConstraintsAlgorithm", "IRWLSAlgorithm"]
+__all__ = ["IRWLSAlgorithm", "WLSAlgorithm", "WLSZeroInjectionConstraintsAlgorithm"]
 
 class BaseAlgorithm:
     tolerance: Incomplete

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from psqlextra.partitioning.config import PostgresPartitioningConfig
 from psqlextra.partitioning.partition import PostgresPartition
 
-__all__ = ["PostgresPartitioningPlan", "PostgresModelPartitioningPlan"]
+__all__ = ["PostgresModelPartitioningPlan", "PostgresPartitioningPlan"]
 
 @dataclass
 class PostgresModelPartitioningPlan:

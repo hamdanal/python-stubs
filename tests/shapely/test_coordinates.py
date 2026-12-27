@@ -6,11 +6,11 @@ from typing import assert_type
 import numpy as np
 import pytest
 import shapely
-from numpy.typing import ArrayLike, NDArray
+from numpy.typing import ArrayLike
 from shapely import Point
 from shapely.geometry.base import BaseGeometry
 
-from tests import check
+from tests import Array1D, Array2D, NDArray, check
 
 P = Point(1, 2)
 
@@ -25,23 +25,23 @@ def test_transform() -> None:
     )
 
     def transformer(coords: ArrayLike) -> NDArray[np.float64]:
-        return np.asarray(coords) + 1
+        return np.asarray(coords) + 1  # type:ignore[no-any-return]
 
     check(assert_type(shapely.transform(P, transformer), Point), Point)
 
     check(
         assert_type(shapely.transform([P], lambda x: x + 1.0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     check(
         assert_type(shapely.transform([None], lambda x: x + 1.0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=NoneType,
     )
     check(
         assert_type(shapely.transform((P, None), lambda x: x + 1.0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
 
@@ -55,37 +55,28 @@ def test_count_coordinates() -> None:
 
 
 def test_get_coordinates() -> None:
+    check(assert_type(shapely.get_coordinates(P), Array2D[np.float64]), Array2D[np.float64])
+    check(assert_type(shapely.get_coordinates(None), Array2D[np.float64]), Array2D[np.float64])
+    check(assert_type(shapely.get_coordinates([P]), Array2D[np.float64]), Array2D[np.float64])
+    check(assert_type(shapely.get_coordinates([None]), Array2D[np.float64]), Array2D[np.float64])
+    check(assert_type(shapely.get_coordinates((P, None)), Array2D[np.float64]), Array2D[np.float64])
     check(
-        assert_type(shapely.get_coordinates(P), NDArray[np.float64]), np.ndarray, dtype=np.float64
-    )
-    check(assert_type(shapely.get_coordinates(None), NDArray[np.float64]), np.ndarray)
-    check(
-        assert_type(shapely.get_coordinates([P]), NDArray[np.float64]), np.ndarray, dtype=np.float64
-    )
-    check(assert_type(shapely.get_coordinates([None]), NDArray[np.float64]), np.ndarray)
-    check(
-        assert_type(shapely.get_coordinates((P, None)), NDArray[np.float64]),
-        np.ndarray,
-        dtype=np.float64,
-    )
-    check(
-        assert_type(shapely.get_coordinates(P, include_z=True), NDArray[np.float64]),
-        np.ndarray,
-        dtype=np.float64,
+        assert_type(shapely.get_coordinates(P, include_z=True), Array2D[np.float64]),
+        Array2D[np.float64],
     )
     with_index = shapely.get_coordinates(P, return_index=True)
     check(
-        assert_type(with_index, tuple[NDArray[np.float64], NDArray[np.int64]]),
+        assert_type(with_index, tuple[Array2D[np.float64], Array1D[np.int64]]),
         tuple,
         dtype=np.ndarray,
     )
     coords, idx = with_index
-    check(coords, np.ndarray, dtype=np.float64)
-    check(idx, np.ndarray, dtype=np.int64)
+    check(coords, Array2D[np.float64])
+    check(idx, Array1D[np.int64])
     check(
         assert_type(
             shapely.get_coordinates([P, None], return_index=True),
-            tuple[NDArray[np.float64], NDArray[np.int64]],
+            tuple[Array2D[np.float64], Array1D[np.int64]],
         ),
         tuple,
         dtype=np.ndarray,
@@ -95,7 +86,7 @@ def test_get_coordinates() -> None:
     check(
         assert_type(
             shapely.get_coordinates(P, return_index=bool(int("1"))),
-            tuple[NDArray[np.float64], NDArray[np.int64]] | NDArray[np.float64],
+            tuple[Array2D[np.float64], Array1D[np.int64]] | Array2D[np.float64],
         ),
         tuple,
         dtype=np.ndarray,
@@ -103,10 +94,9 @@ def test_get_coordinates() -> None:
     check(
         assert_type(
             shapely.get_coordinates(P, return_index=bool(int("0"))),
-            tuple[NDArray[np.float64], NDArray[np.int64]] | NDArray[np.float64],
+            tuple[Array2D[np.float64], Array1D[np.int64]] | Array2D[np.float64],
         ),
-        np.ndarray,
-        dtype=np.float64,
+        Array2D[np.float64],
     )
 
 
@@ -115,17 +105,17 @@ def test_set_coordinates() -> None:
     check(assert_type(shapely.set_coordinates(P, [(1, 1.0)]), Point), Point)
     check(
         assert_type(shapely.set_coordinates([P], [[1, 1]]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     check(
         assert_type(shapely.set_coordinates([P, None], [[1, 1]]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     check(
         assert_type(shapely.set_coordinates((P, None), [[1, 1]]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     with pytest.raises(Exception):

@@ -3,13 +3,14 @@ from collections.abc import Callable, Sequence
 from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
 from typing import Any
 
+from django.db.models import Model
 from netaddr import EUI
-from rest_framework.fields import Field, empty
+from rest_framework.fields import Field, _Empty
 from rest_framework.serializers import ModelSerializer
 
 type _IPAddress = IPv4Address | IPv6Address
 type _IPNetwork = IPv4Network | IPv6Network
-type _InetDefaultInitial = _IPAddress | None | Callable[[], _IPAddress | None] | type[empty]  # pyright: ignore[reportInvalidTypeForm]
+type _InetDefaultInitial = _IPAddress | None | Callable[[], _IPAddress | None] | _Empty
 
 class InetAddressField(Field[_IPAddress | None, _IPAddress | int | str | None, str | None, Incomplete]):
     store_prefix: bool
@@ -33,4 +34,4 @@ class InetAddressField(Field[_IPAddress | None, _IPAddress | int | str | None, s
 class CidrAddressField(Field[_IPNetwork | None, _IPNetwork | int | str | None, str | None, Incomplete]): ...
 class MACAddressField(Field[EUI | None, EUI | str | None, str | None, Incomplete]): ...
 class MACAddress8Field(Field[EUI | None, EUI | str | None, str | None, Incomplete]): ...
-class NetModelSerializer(ModelSerializer): ...
+class NetModelSerializer[M: Model](ModelSerializer[M]): ...

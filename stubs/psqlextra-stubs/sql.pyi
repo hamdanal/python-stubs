@@ -22,9 +22,9 @@ class PostgresInsertQuery(InsertQuery):
     def insert_on_conflict_values(
         self, objs: list[Model], insert_fields: Iterable[Field[Any, Any]], update_values: dict[str, Any | Expression] = {}
     ) -> None: ...
-    def get_compiler(
+    def get_compiler(  # type: ignore[override] # missing `elide_empty: bool = True`
         self, using: str | None = None, connection: BaseDatabaseWrapper | None = None
     ) -> PostgresInsertOnConflictCompiler: ...
 
 class PostgresUpdateQuery(UpdateQuery):
-    def get_compiler(self, using: str | None = None, connection: BaseDatabaseWrapper | None = None) -> PostgresUpdateCompiler: ...
+    def get_compiler(self, using: str | None = None, connection: BaseDatabaseWrapper | None = None) -> PostgresUpdateCompiler: ...  # type: ignore[override] # missing `elide_empty: bool = True`

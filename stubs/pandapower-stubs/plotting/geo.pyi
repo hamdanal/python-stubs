@@ -1,7 +1,7 @@
 from _typeshed import Incomplete
 from collections.abc import Collection
 
-import geojson  # type: ignore[import-untyped] # https://github.com/jazzband/geojson/pull/203
+import geojson  # type: ignore[import-untyped] # pyrefly:ignore[untyped-import] # https://github.com/jazzband/geojson/pull/203
 
 from pandapower._typing import ConvertibleToCRS, Int
 from pandapower.auxiliary import ADict, pandapowerNet

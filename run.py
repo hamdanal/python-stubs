@@ -20,7 +20,7 @@ default_args = {
     "stubtest": ["--allowlist=stubtest_allowlist.txt", "pandapower"],
     "pytest": [],
 }
-if (num_mypy_workers := min(os.cpu_count() or 1, 6)) > 1:
+if (num_mypy_workers := min(os.cpu_count() or 1, 4)) > 1:
     default_args["mypy"].insert(0, f"--num-workers={num_mypy_workers}")
 del num_mypy_workers
 

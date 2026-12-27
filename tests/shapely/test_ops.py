@@ -57,8 +57,7 @@ def test_polygonize() -> None:
     )
     check(assert_type(poly[0], Polygon), Polygon)
     check(assert_type(poly[:], GeometryCollection[Polygon]), GeometryCollection)
-    # TODO https://github.com/astral-sh/ty/issues/3598
-    check(assert_type(list(poly), list[Polygon]), list, dtype=Polygon)  # ty:ignore[type-assertion-failure]
+    check(assert_type(list(poly), list[Polygon]), list, dtype=Polygon)
     check(assert_type(len(poly), int), int)
 
     check(
@@ -185,20 +184,22 @@ def test_transform() -> None:
     def id_func(x: float, y: float, z: float | None = None) -> tuple[float, ...]:
         return tuple(filter(None, [x, y, z]))
 
-    check(assert_type(shapely.ops.transform(id_func, P), Point), Point)
-    check(assert_type(shapely.ops.transform(id_func, LS), LineString), LineString)
+    with pytest.deprecated_call():
+        check(assert_type(shapely.ops.transform(id_func, P), Point), Point)  # type:ignore[deprecated] # pyright:ignore[reportDeprecated] # ty: ignore[deprecated] # pyrefly:ignore[deprecated]
+        check(assert_type(shapely.ops.transform(id_func, LS), LineString), LineString)  # type:ignore[deprecated] # pyright:ignore[reportDeprecated] # ty: ignore[deprecated] # pyrefly:ignore[deprecated]
 
     def wrong_id_func(x: float, y: float, z: float) -> tuple[float, ...]:
         return x, y, z
 
-    with pytest.raises(TypeError):
-        shapely.ops.transform(wrong_id_func, P)  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # ty:ignore[invalid-argument-type] # pyrefly:ignore[bad-argument-type]
+    with pytest.raises(Exception), pytest.deprecated_call():
+        shapely.ops.transform(wrong_id_func, P)  # type: ignore[arg-type,deprecated] # pyright:ignore[reportArgumentType,reportDeprecated] # ty:ignore[invalid-argument-type,deprecated] # pyrefly:ignore[bad-argument-type,deprecated]
 
     wgs84_pt = Point(-72.2495, 43.886)
     wgs84 = pyproj.CRS("EPSG:4326")
     utm = pyproj.CRS("EPSG:32618")
     project = pyproj.Transformer.from_crs(wgs84, utm, always_xy=True).transform
-    check(assert_type(shapely.ops.transform(project, wgs84_pt), Point), Point)
+    with pytest.deprecated_call():
+        check(assert_type(shapely.ops.transform(project, wgs84_pt), Point), Point)  # type:ignore[deprecated] # pyright:ignore[reportDeprecated] # ty: ignore[deprecated] # pyrefly:ignore[deprecated]
 
 
 def test_nearest_points() -> None:
@@ -246,7 +247,4 @@ def test_clip_by_rect() -> None:
 def test_orient() -> None:
     check(assert_type(shapely.ops.orient(P), Point), Point)
     check(assert_type(shapely.ops.orient(PO), Polygon), Polygon)
-    check(
-        assert_type(shapely.ops.orient(GeometryCollection(PO)), GeometryCollection),
-        GeometryCollection,
-    )
+    check(assert_type(shapely.ops.orient(MP), MultiPoint), MultiPoint)

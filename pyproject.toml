@@ -6,33 +6,33 @@ requires-python = ">=3.12"
 [dependency-groups]
 tests = [
     # geopandas and shapely
-    "types-geopandas>=1.0.1",
-    "types-shapely>=2.0.0",
-    "pandas-stubs>=2.2.2",
-    "pyarrow-stubs>=20.0.0",
-    "matplotlib>=3.8.0",
-    "folium>=0.16.0",
-    "rtree>=1.2.0",
+    "types-geopandas>=1.2",
+    "types-shapely>=2.2",
+    "pandas-stubs>=3.1",
+    "pyarrow-stubs>=26.0",
+    "matplotlib>=3.11",
+    "folium>=1.0",
+    "rtree>=1.4",
     # netfields and psqlextra
-    "django-types>=0.19.1",
-    "djangorestframework-types>=0.8.0",
-    "types-psycopg2>=2.9.21",
-    "types-netaddr>=1.2.0",
-    "types-python-dateutil>=2.9.0",
+    "django-stubs>=6.1",
+    "djangorestframework-stubs>=3.18",
+    "types-psycopg2>=2.9",
+    "types-netaddr>=1.3",
+    "types-python-dateutil>=2.9",
     # pandapower
-    "networkx>=3.2.1",
-    "geopandas>=1.0.0",
+    "networkx>=3.7",
+    "geopandas>=1.2",
     "pandapower>=3.1.2,<3.5",  # TODO: remove upper bound
-    "types-networkx>=3.4.2",
+    "types-networkx>=3.7",
 ]
 dev = [
-    "ruff>=0.15.21",
-    "pytest>=9.0",
-    "rich-argparse>=1.8.0",
-    "mypy[native-parser]>=2.2.0",
-    "pyright>=1.1.411",
-    "ty>=0.0.58",
-    "pyrefly>=1.1.1",
+    "ruff>=0.17.8",
+    "pytest>=9.2",
+    "rich-argparse>=1.8",
+    "mypy>=2.5",
+    "pyright>=1.1.414",
+    "ty>=1.5",
+    "pyrefly>=1.5",
     { include-group = "tests" },
 ]
 
@@ -62,6 +62,9 @@ fixable = [
     "RUF100",
     "FA",
     "TID",
+]
+extend-ignore = [
+    "B017", # assert-raises-exception
 ]
 
 [tool.ruff.lint.extend-per-file-ignores]
@@ -127,7 +130,12 @@ terminal.output-format = "concise"
 
 [tool.ty.rules]
 deprecated = "error"
-invalid-method-override = "ignore" # out of control of the stubs (inherited from implementation)
+# out of control of the stubs (inherited from implementation)
+incompatible-attribute-override = "ignore"
+incompatible-method-override = "ignore"
+incompatible-mutable-override = "ignore"
+incompatible-property-override = "ignore"
+lost-keyword-for-regular-parameter = "ignore"
 
 [tool.pyrefly]
 site-package-path = ["./stubs/"]

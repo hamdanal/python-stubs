@@ -5,7 +5,6 @@ from typing import assert_type
 import numpy as np
 import pytest
 import shapely
-from numpy.typing import NDArray
 from shapely import (
     GeometryCollection,
     GeometryType,
@@ -19,7 +18,7 @@ from shapely import (
 )
 from shapely.prepared import PreparedGeometry
 
-from tests import HasArray, check
+from tests import HasArray, NDArray, check
 
 P = Point(1, 2)
 LS = LineString([(1, 2), (3, 4), (5, 6), (7, 8)])
@@ -31,16 +30,18 @@ def test_points() -> None:
     check(assert_type(shapely.points(0.0, 1, 2.0), Point), Point)
     check(assert_type(shapely.points(0, 1.0, None), Point), Point)
     check(
-        assert_type(shapely.points([[0, 1], [4, 5]]), NDArray[np.object_]), np.ndarray, dtype=Point
+        assert_type(shapely.points([[0, 1], [4, 5]]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
     )
     check(
         assert_type(shapely.points([0.0], [1.2], [2.3]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     check(
         assert_type(shapely.points([(0, 1, 2.0)], indices=[0]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
 
@@ -52,30 +53,36 @@ def test_points() -> None:
     )
     check(
         assert_type(shapely.points(np.array([[0, 1], [4, 5]])), NDArray[np.object_] | Point),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
-    check(assert_type(shapely.points(0, [1]), NDArray[np.object_] | Point), np.ndarray, dtype=Point)
     check(
-        assert_type(shapely.points(0, [1, 2]), NDArray[np.object_] | Point), np.ndarray, dtype=Point
+        assert_type(shapely.points(0, [1]), NDArray[np.object_] | Point),
+        NDArray[np.object_],
+        dtype=Point,
+    )
+    check(
+        assert_type(shapely.points(0, [1, 2]), NDArray[np.object_] | Point),
+        NDArray[np.object_],
+        dtype=Point,
     )
     out = np.array([P], dtype=object)
     check(
         assert_type(shapely.points(0, 1.0, out=out), NDArray[np.object_] | Point),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     check(
         assert_type(shapely.points((0, 1, 2.0), out=out), NDArray[np.object_] | Point),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
 
     # wrong
     with pytest.raises(Exception):
-        shapely.points(0)  # type: ignore[call-overload] # pyright:ignore[reportCallIssue, reportArgumentType] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
+        shapely.points(0)  # type: ignore[call-overload] # pyright:ignore[reportCallIssue,reportArgumentType] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
     with pytest.raises(Exception):
-        shapely.points(0, None, 1)  # type: ignore[call-overload] # pyright:ignore[reportCallIssue, reportArgumentType] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
+        shapely.points(0, None, 1)  # type: ignore[call-overload] # pyright:ignore[reportCallIssue,reportArgumentType] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
     with pytest.raises(Exception):
         shapely.points(0, 1, indices=[0])  # False negative (difficult to catch)
 
@@ -85,7 +92,7 @@ def test_linestrings() -> None:
     check(assert_type(shapely.linestrings([[0, 1, 2], [1, 1, 3]], None), LineString), LineString)
     check(
         assert_type(shapely.linestrings([[[0, 1], [4, 5]], [[2, 3], [5, 6]]]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LineString,
     )
 
@@ -101,7 +108,7 @@ def test_linestrings() -> None:
             shapely.linestrings(np.array([[[0, 1], [4, 5]], [[2, 3], [5, 6]]])),
             NDArray[np.object_] | LineString,
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LineString,
     )
 
@@ -126,7 +133,7 @@ def test_linearrings() -> None:
             shapely.linearrings([[[0, 0.0], [0, 1], [1, 1]], [[2, 3], [5, 6], [7, 8]]]),
             NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LinearRing,
     )
 
@@ -143,7 +150,7 @@ def test_linearrings() -> None:
             shapely.linearrings(np.array([[[0, 0.0], [0, 1], [1, 1]], [[2, 3], [5, 6], [7, 8]]])),
             NDArray[np.object_] | LinearRing,
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LinearRing,
     )
 
@@ -164,27 +171,27 @@ def test_polygons() -> None:
 
     check(
         assert_type(shapely.polygons([ring_1, ring_2]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Polygon,
     )
     check(
         assert_type(shapely.polygons([ring_1, ring_2], indices=[0, 1]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Polygon,
     )
     check(
         assert_type(shapely.polygons([ring_1, ring_2], indices=[0, 1]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Polygon,
     )
     check(
         assert_type(shapely.polygons([ring_1, ring_2], indices=[0, 0]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Polygon,
     )
     check(
         assert_type(shapely.polygons([ring_1, None], indices=[0, 0]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Polygon,
     )
 
@@ -198,7 +205,7 @@ def test_polygons() -> None:
     )
     check(
         assert_type(shapely.polygons(np.array([ring_1, ring_2])), NDArray[np.object_] | Polygon),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Polygon,
     )
 
@@ -208,11 +215,13 @@ def test_box() -> None:
     check(assert_type(shapely.box(0.1, 0.1, 1.1, 1.1), Polygon), Polygon)
     check(assert_type(shapely.box(0, 0, 1, 1, ccw=False), Polygon), Polygon)
     check(
-        assert_type(shapely.box([0], [0], [1], [1]), NDArray[np.object_]), np.ndarray, dtype=Polygon
+        assert_type(shapely.box([0], [0], [1], [1]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Polygon,
     )
     check(
         assert_type(shapely.box([0], [0], [1], [1], ccw=False), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Polygon,
     )
     check(
@@ -220,7 +229,7 @@ def test_box() -> None:
             shapely.box(np.array([0]), np.array([0]), np.array([1]), np.array([1])),
             NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Polygon,
     )
 
@@ -236,12 +245,12 @@ def test_multipoints() -> None:
 
     check(
         assert_type(shapely.multipoints([(p1, None)]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiPoint,
     )
     check(
         assert_type(shapely.multipoints([[[0, 0], [2, 2], [3, 3.0]]]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiPoint,
     )
 
@@ -255,7 +264,7 @@ def test_multipoints() -> None:
             shapely.multipoints(np.array((p1, None)), indices=[0, 0]),
             MultiPoint | NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiPoint,
     )
     check(
@@ -263,7 +272,7 @@ def test_multipoints() -> None:
             shapely.multipoints(np.array((p1, None)), out=np.array([None], dtype=object)),
             MultiPoint | NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiPoint,
     )
     check(
@@ -275,7 +284,7 @@ def test_multipoints() -> None:
     )
     check(
         assert_type(shapely.multipoints(np.array([(p1, None)])), MultiPoint | NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiPoint,
     )
     check(
@@ -283,7 +292,7 @@ def test_multipoints() -> None:
             shapely.multipoints(np.array([[[0, 0], [2, 2], [3, 3.0]]])),
             MultiPoint | NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiPoint,
     )
 
@@ -302,12 +311,12 @@ def test_multilinestrings() -> None:
 
     check(
         assert_type(shapely.multilinestrings([(ls1, None)]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiLineString,
     )
     check(
         assert_type(shapely.multilinestrings([[[[0, 0], [2, 2], [3, 3.0]]]]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiLineString,
     )
 
@@ -323,7 +332,7 @@ def test_multilinestrings() -> None:
             shapely.multilinestrings(np.array((ls1, None)), indices=[0, 0]),
             MultiLineString | NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiLineString,
     )
     check(
@@ -331,7 +340,7 @@ def test_multilinestrings() -> None:
             shapely.multilinestrings(np.array((ls1, None)), out=np.array([None], dtype=object)),
             MultiLineString | NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiLineString,
     )
     check(
@@ -345,7 +354,7 @@ def test_multilinestrings() -> None:
         assert_type(
             shapely.multilinestrings(np.array([(ls1, None)])), MultiLineString | NDArray[np.object_]
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiLineString,
     )
     check(
@@ -353,7 +362,7 @@ def test_multilinestrings() -> None:
             shapely.multilinestrings(np.array([[[[0, 0], [2, 2], [3, 3.0]]]])),
             MultiLineString | NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiLineString,
     )
 
@@ -376,7 +385,7 @@ def test_multipolygons() -> None:
     )
     check(
         assert_type(shapely.multipolygons([[polygon1]]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiPolygon,
     )
     check(
@@ -384,14 +393,14 @@ def test_multipolygons() -> None:
             shapely.multipolygons((polygon1, None, polygon2), indices=[0, 0, 1]),
             MultiPolygon | NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiPolygon,
     )
     check(
         assert_type(
             shapely.multipolygons(np.array([[polygon1]])), MultiPolygon | NDArray[np.object_]
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiPolygon,
     )
     check(
@@ -416,7 +425,7 @@ def test_geometrycollections() -> None:
 
     check(
         assert_type(shapely.geometrycollections([(p1, None)]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=GeometryCollection,
     )
 
@@ -433,7 +442,7 @@ def test_geometrycollections() -> None:
             shapely.geometrycollections(np.array((p1, None)), indices=[0, 0]),
             GeometryCollection | NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=GeometryCollection,
     )
     check(
@@ -441,7 +450,7 @@ def test_geometrycollections() -> None:
             shapely.geometrycollections(np.array((p1, None)), out=np.array([None], dtype=object)),
             GeometryCollection | NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=GeometryCollection,
     )
     check(
@@ -449,7 +458,7 @@ def test_geometrycollections() -> None:
             shapely.geometrycollections(np.array([(p1, None)])),
             GeometryCollection | NDArray[np.object_],
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=GeometryCollection,
     )
 
@@ -473,23 +482,23 @@ def test_destroy_prepared() -> None:
 
     # despite its name, this function doesn't accept PreparedGeometry
     with pytest.raises(Exception):
-        shapely.destroy_prepared(PreparedGeometry(P))  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # ty:ignore[invalid-argument-type] # pyrefly:ignore[bad-argument-type]
+        shapely.destroy_prepared(PreparedGeometry(P))  # type: ignore[call-overload] # pyright:ignore[reportArgumentType,reportCallIssue] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
     with pytest.raises(Exception):
-        shapely.destroy_prepared([PreparedGeometry(P)])  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # ty:ignore[invalid-argument-type] # pyrefly:ignore[bad-argument-type]
+        shapely.destroy_prepared([PreparedGeometry(P)])  # type: ignore[arg-type] # pyright:ignore[reportArgumentType,reportCallIssue] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
     with pytest.raises(Exception):
-        shapely.destroy_prepared((PreparedGeometry(P), None))  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # ty:ignore[invalid-argument-type] # pyrefly:ignore[bad-argument-type]
+        shapely.destroy_prepared((PreparedGeometry(P), None))  # type: ignore[arg-type] # pyright:ignore[reportArgumentType,reportCallIssue] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
 
 
 def test_empty() -> None:
-    check(assert_type(shapely.empty(0), NDArray[np.object_]), np.ndarray)
+    check(assert_type(shapely.empty(0), NDArray[np.object_]), NDArray[np.object_])
     check(
         assert_type(shapely.empty((2, 3), geom_type=GeometryType.POINT), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     gt = int(GeometryType.POINT.value)
     check(
         assert_type(shapely.empty((2, 3), geom_type=gt), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )

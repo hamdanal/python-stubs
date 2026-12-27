@@ -12,30 +12,31 @@ from psqlextra.types import ConflictAction
 
 type ConflictTarget = Sequence[str | tuple[str, ...]] | BaseConstraint | Index
 
-_ModelT = TypeVar("_ModelT", bound=Model)
+_ModelT_co = TypeVar("_ModelT_co", covariant=True, bound=Model)
+_RowT_co = TypeVar("_RowT_co", covariant=True, default=_ModelT_co)  # ONLY use together with _ModelT_co
 _TargetT = TypeVar("_TargetT", bound=ConflictTarget | None, default=None)
 _ActionT = TypeVar("_ActionT", bound=ConflictAction | None, default=None)
 
-class PostgresQuerySet(models.QuerySet[_ModelT], Generic[_ModelT, _TargetT, _ActionT]):
+class PostgresQuerySet(models.QuerySet[_ModelT_co, _RowT_co], Generic[_ModelT_co, _RowT_co, _TargetT, _ActionT]):
     query: PostgresQuery
     conflict_target: _TargetT
     conflict_action: _ActionT
     conflict_update_condition: Expression | Q | str | None
     index_predicate: Expression | Q | str | None
     update_values: dict[str, Any]
-    def annotate(self, **annotations: Any) -> Self: ...
+    def annotate(self, **annotations: Any) -> Self: ...  # type: ignore[override] # missing `*args`
     def rename_annotations(self, **annotations: str) -> Self: ...
     # Calling on_conflict on a queryset without a conflict target or action fills in the
     # conflict target and action for the queryset (cf. first overload).
     @overload
-    def on_conflict[M: Model](
-        self: PostgresQuerySet[M, None, None],
+    def on_conflict[M: Model, R](
+        self: PostgresQuerySet[M, R, None, None],
         fields: ConflictTarget,
         action: ConflictAction,
         index_predicate: Expression | Q | str | None = None,
         update_condition: Expression | Q | str | None = None,
         update_values: dict[str, Any | Expression] | None = None,
-    ) -> PostgresQuerySet[M, ConflictTarget, ConflictAction]: ...
+    ) -> PostgresQuerySet[M, R, ConflictTarget, ConflictAction]: ...
     @overload
     def on_conflict(
         self,
@@ -51,34 +52,34 @@ class PostgresQuerySet(models.QuerySet[_ModelT], Generic[_ModelT, _TargetT, _Act
     #   True, and dictionaries if return_model is False.
     @overload
     def bulk_insert[M: Model](
-        self: PostgresQuerySet[M, None, None],
+        self: PostgresQuerySet[M, Any, None, None],
         rows: Iterable[dict[str, Any]],
         return_model: bool = False,
         using: str | None = None,
     ) -> list[M]: ...
     @overload
     def bulk_insert[M: Model](
-        self: PostgresQuerySet[M, ConflictTarget, ConflictAction],
+        self: PostgresQuerySet[M, Any, ConflictTarget, ConflictAction],
         rows: Iterable[dict[str, Any]],
         return_model: Literal[True],
         using: str | None = None,
     ) -> list[M]: ...
     @overload
     def bulk_insert[M: Model](
-        self: PostgresQuerySet[M, ConflictTarget, ConflictAction],
+        self: PostgresQuerySet[M, Any, ConflictTarget, ConflictAction],
         rows: Iterable[dict[str, Any]],
         return_model: Literal[False] = False,
         using: str | None = None,
     ) -> list[dict[str, Any]]: ...
     @overload
     def bulk_insert[M: Model](
-        self: PostgresQuerySet[M, ConflictTarget, ConflictAction],
+        self: PostgresQuerySet[M, Any, ConflictTarget, ConflictAction],
         rows: Iterable[dict[str, Any]],
         return_model: bool = False,
         using: str | None = None,
     ) -> list[M] | list[dict[str, Any]]: ...
     def insert(self, using: str | None = None, **fields: Any) -> Any: ...
-    def insert_and_get(self, using: str | None = None, **fields) -> _ModelT: ...
+    def insert_and_get(self, using: str | None = None, **fields) -> _ModelT_co: ...
     def upsert(
         self,
         conflict_target: ConflictTarget,
@@ -96,7 +97,7 @@ class PostgresQuerySet(models.QuerySet[_ModelT], Generic[_ModelT, _TargetT, _Act
         index_predicate: Expression | Q | str | None = None,
         using: str | None = None,
         update_condition: Expression | Q | str | None = None,
-    ) -> _ModelT | None: ...
+    ) -> _ModelT_co | None: ...
     @overload
     def bulk_upsert(
         self,
@@ -107,7 +108,7 @@ class PostgresQuerySet(models.QuerySet[_ModelT], Generic[_ModelT, _TargetT, _Act
         return_model: Literal[True],
         using: str | None = None,
         update_condition: Expression | Q | str | None = None,
-    ) -> list[_ModelT]: ...
+    ) -> list[_ModelT_co]: ...
     @overload
     def bulk_upsert(
         self,
@@ -127,4 +128,4 @@ class PostgresQuerySet(models.QuerySet[_ModelT], Generic[_ModelT, _TargetT, _Act
         return_model: bool = False,
         using: str | None = None,
         update_condition: Expression | Q | str | None = None,
-    ) -> list[_ModelT] | list[dict[str, Any]]: ...
+    ) -> list[_ModelT_co] | list[dict[str, Any]]: ...

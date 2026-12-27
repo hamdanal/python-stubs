@@ -9,11 +9,10 @@ import pytest
 import shapely
 import shapely.wkb
 import shapely.wkt
-from numpy.typing import NDArray
 from shapely import GeometryType, LineString, Point, Polygon
 from shapely.geometry.base import BaseGeometry
 
-from tests import check
+from tests import Array1D, Array2D, NDArray, check
 
 P = Point(1, 2)
 LS = LineString([(1, 2), (3, 4), (5, 6), (7, 8)])
@@ -27,16 +26,20 @@ PO = Polygon([(0, 0), (10, 0), (10, 10), (0, 10)], holes=[[(2, 2), (3, 2), (2, 3
 def test_wkt() -> None:
     check(assert_type(shapely.to_wkt(None), None), NoneType)
     check(assert_type(shapely.to_wkt(P), str), str)
-    check(assert_type(shapely.to_wkt([P]), NDArray[np.str_]), np.ndarray, dtype=str)
-    check(assert_type(shapely.to_wkt((P, LS, None)), NDArray[np.str_]), np.ndarray, dtype=str)
+    check(assert_type(shapely.to_wkt([P]), NDArray[np.str_]), NDArray[np.object_], dtype=str)
+    check(
+        assert_type(shapely.to_wkt((P, LS, None)), NDArray[np.str_]), NDArray[np.object_], dtype=str
+    )
 
     check(assert_type(shapely.from_wkt(None), None), NoneType)
     check(
-        assert_type(shapely.from_wkt([P_WKT]), NDArray[np.object_]), np.ndarray, dtype=BaseGeometry
+        assert_type(shapely.from_wkt([P_WKT]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=BaseGeometry,
     )
     check(
         assert_type(shapely.from_wkt((P_WKT, None)), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=BaseGeometry,
     )
 
@@ -44,15 +47,21 @@ def test_wkt() -> None:
 def test_wkb() -> None:
     check(assert_type(shapely.to_wkb(None), None), NoneType)
     check(assert_type(shapely.to_wkb(P), bytes), bytes)
-    check(assert_type(shapely.to_wkb([P]), NDArray[np.bytes_]), np.ndarray, dtype=bytes)
-    check(assert_type(shapely.to_wkb((P, LS, None)), NDArray[np.bytes_]), np.ndarray, dtype=bytes)
+    check(assert_type(shapely.to_wkb([P]), NDArray[np.bytes_]), NDArray[np.object_], dtype=bytes)
+    check(
+        assert_type(shapely.to_wkb((P, LS, None)), NDArray[np.bytes_]),
+        NDArray[np.object_],
+        dtype=bytes,
+    )
 
     check(assert_type(shapely.to_wkb(None, hex=True), None), NoneType)
     check(assert_type(shapely.to_wkb(P, hex=True), str), str)
-    check(assert_type(shapely.to_wkb([P], hex=True), NDArray[np.str_]), np.ndarray, dtype=str)
+    check(
+        assert_type(shapely.to_wkb([P], hex=True), NDArray[np.str_]), NDArray[np.object_], dtype=str
+    )
     check(
         assert_type(shapely.to_wkb((P, LS, None), hex=True), NDArray[np.str_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=str,
     )
 
@@ -60,16 +69,18 @@ def test_wkb() -> None:
     check(assert_type(shapely.from_wkb(P_WKB_HEX), BaseGeometry), BaseGeometry)
     check(assert_type(shapely.from_wkb(None), None), NoneType)
     check(
-        assert_type(shapely.from_wkb([P_WKB]), NDArray[np.object_]), np.ndarray, dtype=BaseGeometry
+        assert_type(shapely.from_wkb([P_WKB]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=BaseGeometry,
     )
     check(
         assert_type(shapely.from_wkb([P_WKB, None]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=BaseGeometry,
     )
     check(
         assert_type(shapely.from_wkb((P_WKB, P_WKB_HEX, None)), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=BaseGeometry,
     )
 
@@ -77,18 +88,22 @@ def test_wkb() -> None:
 def test_geojson() -> None:
     check(assert_type(shapely.to_geojson(None), None), NoneType)
     check(assert_type(shapely.to_geojson(P), str), str)
-    check(assert_type(shapely.to_geojson([P]), NDArray[np.str_]), np.ndarray, dtype=str)
-    check(assert_type(shapely.to_geojson((P, LS, None)), NDArray[np.str_]), np.ndarray, dtype=str)
+    check(assert_type(shapely.to_geojson([P]), NDArray[np.str_]), NDArray[np.object_], dtype=str)
+    check(
+        assert_type(shapely.to_geojson((P, LS, None)), NDArray[np.str_]),
+        NDArray[np.object_],
+        dtype=str,
+    )
 
     check(assert_type(shapely.from_geojson(None), None), NoneType)
     check(
         assert_type(shapely.from_geojson([P_GEOJSON]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=BaseGeometry,
     )
     check(
         assert_type(shapely.from_geojson((P_GEOJSON, None)), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=BaseGeometry,
     )
 
@@ -96,17 +111,17 @@ def test_geojson() -> None:
 def test_ragged_array() -> None:
     ra = shapely.to_ragged_array([PO])
     check(
-        assert_type(ra, tuple[GeometryType, NDArray[np.float64], tuple[NDArray[np.int32], ...]]),
+        assert_type(ra, tuple[GeometryType, Array2D[np.float64], tuple[Array1D[np.int32], ...]]),
         tuple,
     )
     check(assert_type(ra[0], GeometryType), GeometryType)
-    check(assert_type(ra[1], NDArray[np.float64]), np.ndarray, dtype=float)
-    check(assert_type(ra[2], tuple[NDArray[np.int32], ...]), tuple, dtype=np.ndarray)
-    check(assert_type(ra[2][0], NDArray[np.int32]), np.ndarray, dtype=np.int32)
+    check(assert_type(ra[1], Array2D[np.float64]), Array2D[np.float64])
+    check(assert_type(ra[2], tuple[Array1D[np.int32], ...]), tuple, dtype=np.ndarray)
+    check(assert_type(ra[2][0], Array1D[np.int32]), Array1D[np.int32])
     check(
         assert_type(
             shapely.to_ragged_array([PO], include_z=True),
-            tuple[GeometryType, NDArray[np.float64], tuple[NDArray[np.int32], ...]],
+            tuple[GeometryType, Array2D[np.float64], tuple[Array1D[np.int32], ...]],
         ),
         tuple,
     )
@@ -115,20 +130,22 @@ def test_ragged_array() -> None:
         shapely.to_ragged_array(PO)  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # ty:ignore[invalid-argument-type] # pyrefly:ignore[bad-argument-type]
 
     check(
-        assert_type(shapely.from_ragged_array(*ra), NDArray[np.object_]), np.ndarray, dtype=Polygon
+        assert_type(shapely.from_ragged_array(*ra), Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=Polygon,
     )
 
     check(
-        assert_type(shapely.from_ragged_array(*shapely.to_ragged_array([PO])), NDArray[np.object_]),
-        np.ndarray,
+        assert_type(shapely.from_ragged_array(*shapely.to_ragged_array([PO])), Array1D[np.object_]),
+        Array1D[np.object_],
         dtype=Polygon,
     )
     check(
         assert_type(
             shapely.from_ragged_array(ra[0], coords=tuple(ra[1]), offsets=list(ra[2])),
-            NDArray[np.object_],
+            Array1D[np.object_],
         ),
-        np.ndarray,
+        Array1D[np.object_],
         dtype=Polygon,
     )
 
