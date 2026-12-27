@@ -3,7 +3,6 @@ from _typeshed import Incomplete
 from django.db.migrations.operations.models import CreateModel
 
 class PostgresCreatePartitionedModel(CreateModel):
-    serialization_expand_args: Incomplete
     partitioning_options: Incomplete
     def __init__(
         self,

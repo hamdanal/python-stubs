@@ -4,7 +4,7 @@ from typing import Any, Literal, Self
 
 import numpy as np
 from numpy.typing import ArrayLike
-from scipy.interpolate import PchipInterpolator, interp1d  # type: ignore[import-untyped]
+from scipy.interpolate import PchipInterpolator, interp1d  # type: ignore[import-untyped] # pyrefly:ignore[untyped-import]
 
 from pandapower._typing import Float, Int
 from pandapower.auxiliary import pandapowerNet

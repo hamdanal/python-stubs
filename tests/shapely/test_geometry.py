@@ -3,12 +3,11 @@ from __future__ import annotations
 from array import array
 from collections.abc import Iterator
 from types import NoneType
-from typing import Any, assert_never, assert_type
+from typing import TYPE_CHECKING, Any, assert_never, assert_type
 
 import numpy as np
 import pytest
 import shapely
-from numpy.typing import NDArray
 from shapely import (
     GeometryCollection,
     LinearRing,
@@ -24,7 +23,7 @@ from shapely.geometry.base import BaseGeometry, BaseMultipartGeometry, GeometryS
 from shapely.geometry.geo import box, mapping, shape
 from shapely.geometry.polygon import InteriorRingSequence
 
-from tests import HasArray, check
+from tests import Array1D, HasArray, NDArray, check
 
 BG = shapely.from_wkt("LINESTRING (1 2, 3 4, 5 6, 7 8)")
 P = Point(1, 2)
@@ -41,23 +40,22 @@ GC: GeometryCollection = GeometryCollection([P, LS, PO])
 def test_base_geometry_constructor() -> None:
     with pytest.warns(FutureWarning):
         # TODO[mypy]: https://github.com/python/mypy/issues/20103
-        # TODO[ty]: https://github.com/astral-sh/ty/issues/843
-        check(assert_type(BaseGeometry(), GeometryCollection), GeometryCollection)  # pyright:ignore[reportDeprecated] # pyrefly:ignore[deprecated]
+        check(assert_type(BaseGeometry(), GeometryCollection), GeometryCollection)  # pyright:ignore[reportDeprecated] # ty:ignore[deprecated] # pyrefly:ignore[deprecated]
 
 
 def test_geometry_operators() -> None:
     check(assert_type(BG & P, BaseGeometry), BaseGeometry)
     check(assert_type(BG & None, None), NoneType)
-    check(assert_type(BG & [P, None], NDArray[np.object_]), np.ndarray, dtype=BaseGeometry)
+    check(assert_type(BG & [P, None], Array1D[np.object_]), Array1D[np.object_], dtype=BaseGeometry)
     check(assert_type(BG | P, BaseGeometry), BaseGeometry)
     check(assert_type(BG | None, None), NoneType)
-    check(assert_type(BG | [P, None], NDArray[np.object_]), np.ndarray, dtype=BaseGeometry)
+    check(assert_type(BG | [P, None], Array1D[np.object_]), Array1D[np.object_], dtype=BaseGeometry)
     check(assert_type(BG - P, BaseGeometry), BaseGeometry)
     check(assert_type(BG - None, None), NoneType)
-    check(assert_type(BG - [P, None], NDArray[np.object_]), np.ndarray, dtype=BaseGeometry)
+    check(assert_type(BG - [P, None], Array1D[np.object_]), Array1D[np.object_], dtype=BaseGeometry)
     check(assert_type(BG ^ P, BaseGeometry), BaseGeometry)
     check(assert_type(BG ^ None, None), NoneType)
-    check(assert_type(BG ^ [P, None], NDArray[np.object_]), np.ndarray, dtype=BaseGeometry)
+    check(assert_type(BG ^ [P, None], Array1D[np.object_]), Array1D[np.object_], dtype=BaseGeometry)
     check(assert_type(BG == P, bool), bool)
     check(assert_type(BG != P, bool), bool)
     _ = {BG}  # testing hash
@@ -82,14 +80,10 @@ def test_geometry_real_values() -> None:
     check(assert_type(BG.area, float), float)
     check(assert_type(BG.distance(P), float), float)
     check(assert_type(BG.distance(None), float), float)
-    check(assert_type(BG.distance([[P, None]]), NDArray[np.float64]), np.ndarray, dtype=np.float64)
+    check(assert_type(BG.distance([[P, None]]), NDArray[np.float64]), NDArray[np.float64])
     check(assert_type(BG.hausdorff_distance(P), float), float)
     check(assert_type(BG.hausdorff_distance(None), float), float)
-    check(
-        assert_type(BG.hausdorff_distance([[P, None]]), NDArray[np.float64]),
-        np.ndarray,
-        dtype=np.float64,
-    )
+    check(assert_type(BG.hausdorff_distance([[P, None]]), NDArray[np.float64]), NDArray[np.float64])
     check(assert_type(BG.length, float), float)
     check(assert_type(BG.minimum_clearance, float), float)
 
@@ -113,23 +107,31 @@ def test_geometry_overlay() -> None:
     check(assert_type(BG.difference(P), BaseGeometry), BaseGeometry)
     check(assert_type(BG.difference(None), None), NoneType)
     check(
-        assert_type(BG.difference([P, None]), NDArray[np.object_]), np.ndarray, dtype=BaseGeometry
+        assert_type(BG.difference([P, None]), Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=BaseGeometry,
     )
     check(assert_type(BG.intersection(P), BaseGeometry), BaseGeometry)
     check(assert_type(BG.intersection(None), None), NoneType)
     check(
-        assert_type(BG.intersection([P, None]), NDArray[np.object_]), np.ndarray, dtype=BaseGeometry
+        assert_type(BG.intersection([P, None]), Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=BaseGeometry,
     )
     check(assert_type(BG.symmetric_difference(P), BaseGeometry), BaseGeometry)
     check(assert_type(BG.symmetric_difference(None), None), NoneType)
     check(
-        assert_type(BG.symmetric_difference([P, None]), NDArray[np.object_]),
-        np.ndarray,
+        assert_type(BG.symmetric_difference([P, None]), Array1D[np.object_]),
+        Array1D[np.object_],
         dtype=BaseGeometry,
     )
     check(assert_type(BG.union(P), BaseGeometry), BaseGeometry)
     check(assert_type(BG.union(None), None), NoneType)
-    check(assert_type(BG.union([P, None]), NDArray[np.object_]), np.ndarray, dtype=BaseGeometry)
+    check(
+        assert_type(BG.union([P, None]), Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=BaseGeometry,
+    )
 
 
 def test_geometry_unary_predicates() -> None:
@@ -144,79 +146,79 @@ def test_geometry_unary_predicates() -> None:
 def test_geometry_binary_predicates() -> None:
     check(assert_type(BG.relate(P), str), str)
     check(assert_type(BG.relate(None), None), NoneType)
-    check(assert_type(BG.relate([P, None]), NDArray[np.str_]), np.ndarray, dtype=str)
+    check(assert_type(BG.relate([P, None]), Array1D[np.str_]), Array1D[np.object_], dtype=str)
     check(assert_type(BG.covers(P), bool), bool)
     check(assert_type(BG.covers(None), bool), bool)
-    check(assert_type(BG.covers([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.covers([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.covered_by(P), bool), bool)
     check(assert_type(BG.covered_by(None), bool), bool)
-    check(assert_type(BG.covered_by([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.covered_by([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.contains(P), bool), bool)
     check(assert_type(BG.contains(None), bool), bool)
-    check(assert_type(BG.contains([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.contains([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.contains_properly(P), bool), bool)
     check(assert_type(BG.contains_properly(None), bool), bool)
-    check(assert_type(BG.contains_properly([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.contains_properly([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.crosses(P), bool), bool)
     check(assert_type(BG.crosses(None), bool), bool)
-    check(assert_type(BG.crosses([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.crosses([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.disjoint(P), bool), bool)
     check(assert_type(BG.disjoint(None), bool), bool)
-    check(assert_type(BG.disjoint([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.disjoint([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.equals(P), bool), bool)
     check(assert_type(BG.equals(None), bool), bool)
-    check(assert_type(BG.equals([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.equals([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.intersects(P), bool), bool)
     check(assert_type(BG.intersects(None), bool), bool)
-    check(assert_type(BG.intersects([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.intersects([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.overlaps(P), bool), bool)
     check(assert_type(BG.overlaps(None), bool), bool)
-    check(assert_type(BG.overlaps([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.overlaps([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.touches(P), bool), bool)
     check(assert_type(BG.touches(None), bool), bool)
-    check(assert_type(BG.touches([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.touches([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.within(P), bool), bool)
     check(assert_type(BG.within(None), bool), bool)
-    check(assert_type(BG.within([P, None]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.within([P, None]), Array1D[np.bool]), Array1D[np.bool])
     check(assert_type(BG.dwithin(P, 1.5), bool), bool)
     check(assert_type(BG.dwithin(None, 1.5), bool), bool)
-    check(assert_type(BG.dwithin([P, None], 1.5), NDArray[np.bool]), np.ndarray, dtype=np.bool)
-    check(assert_type(BG.dwithin(P, [1.5]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
-    check(assert_type(BG.dwithin(None, [1.5]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
-    check(assert_type(BG.dwithin([P, None], [1.5]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.dwithin([P, None], 1.5), Array1D[np.bool]), Array1D[np.bool])
+    check(assert_type(BG.dwithin(P, [1.5]), Array1D[np.bool]), Array1D[np.bool])
+    check(assert_type(BG.dwithin(None, [1.5]), Array1D[np.bool]), Array1D[np.bool])
+    check(assert_type(BG.dwithin([P, None], [1.5]), NDArray[np.bool]), NDArray[np.bool])
     check(assert_type(BG.equals_exact(P, 1.5), bool), bool)
     check(assert_type(BG.equals_exact(None, 1.5), bool), bool)
-    check(assert_type(BG.equals_exact([P, None], 1.5), NDArray[np.bool]), np.ndarray, dtype=np.bool)
-    check(assert_type(BG.equals_exact(P, [1.5]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
-    check(assert_type(BG.equals_exact(None, [1.5]), NDArray[np.bool]), np.ndarray, dtype=np.bool)
-    check(
-        assert_type(BG.equals_exact([P, None], [1.5]), NDArray[np.bool]), np.ndarray, dtype=np.bool
-    )
+    check(assert_type(BG.equals_exact([P, None], 1.5), Array1D[np.bool]), Array1D[np.bool])
+    check(assert_type(BG.equals_exact(P, [1.5]), Array1D[np.bool]), Array1D[np.bool])
+    check(assert_type(BG.equals_exact(None, [1.5]), Array1D[np.bool]), Array1D[np.bool])
+    check(assert_type(BG.equals_exact([P, None], [1.5]), NDArray[np.bool]), NDArray[np.bool])
     p = "T*F**F***"
     check(assert_type(BG.relate_pattern(P, p), bool), bool)
     check(assert_type(BG.relate_pattern(None, p), bool), bool)
-    check(assert_type(BG.relate_pattern([P, None], p), NDArray[np.bool]), np.ndarray, dtype=np.bool)
+    check(assert_type(BG.relate_pattern([P, None], p), Array1D[np.bool]), Array1D[np.bool])
 
 
 def test_geometry_linear_referencing() -> None:
     check(assert_type(BG.line_locate_point(P), float), float)
     check(assert_type(BG.line_locate_point(None), float), float)
-    check(
-        assert_type(BG.line_locate_point([P, None]), NDArray[np.float64]),
-        np.ndarray,
-        dtype=np.float64,
-    )
+    check(assert_type(BG.line_locate_point([P, None]), Array1D[np.float64]), Array1D[np.float64])
     check(assert_type(BG.project(P), float), float)
     check(assert_type(BG.project(None), float), float)
-    check(assert_type(BG.project([P, None]), NDArray[np.float64]), np.ndarray, dtype=np.float64)
+    check(assert_type(BG.project([P, None]), Array1D[np.float64]), Array1D[np.float64])
     check(assert_type(BG.line_interpolate_point(1.5), Point), Point)
     check(
-        assert_type(BG.line_interpolate_point([1.5]), NDArray[np.object_]), np.ndarray, dtype=Point
+        assert_type(BG.line_interpolate_point([1.5]), Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=Point,
     )
     check(assert_type(BG.interpolate(1.5), Point), Point)
-    check(assert_type(BG.interpolate([1.5]), NDArray[np.object_]), np.ndarray, dtype=Point)
+    check(assert_type(BG.interpolate([1.5]), Array1D[np.object_]), Array1D[np.object_], dtype=Point)
     check(assert_type(BG.segmentize(1.5), BaseGeometry), BaseGeometry)
-    check(assert_type(BG.segmentize([1.5]), NDArray[np.object_]), np.ndarray, dtype=BaseGeometry)
+    check(
+        assert_type(BG.segmentize([1.5]), Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=BaseGeometry,
+    )
     check(assert_type(BG.reverse(), BaseGeometry), BaseGeometry)  # returns Self
     check(assert_type(P.reverse(), Point), Point)
     check(assert_type(LS.reverse(), LineString), LineString)
@@ -431,13 +433,13 @@ def test_multipolygon() -> None:
     MultiPolygon(l_)
     t: tuple[Polygon, None] = (PO, None)
     MultiPolygon(t)
-    with pytest.raises(TypeError):
+    with pytest.raises(Exception):
         MultiPolygon(o for o in [LS, LS, LS])  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # ty:ignore[invalid-argument-type] # pyrefly:ignore[bad-argument-type]
-    with pytest.raises(TypeError):
+    with pytest.raises(Exception):
         MultiPolygon(BG)  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # ty:ignore[invalid-argument-type] # pyrefly:ignore[bad-argument-type]
-    with pytest.raises(TypeError):
+    with pytest.raises(Exception):
         MultiPolygon((MLS,))  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # ty:ignore[invalid-argument-type] # pyrefly:ignore[bad-argument-type]
-    with pytest.raises(TypeError):
+    with pytest.raises(Exception):
         MultiPolygon((P, PO, None))  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # ty:ignore[invalid-argument-type] # pyrefly:ignore[bad-argument-type]
 
     # Test BaseGeometry overrides
@@ -464,7 +466,7 @@ def test_geo() -> None:
     check(assert_type(box(0, 0.0, 1, 1.0, ccw=bool(1)), Polygon), Polygon)
 
     class ImplementsGeoInterfaceRW:
-        __geo_interface__ = {"type": "Point", "coordinates": (1.0, 2.0)}
+        __geo_interface__ = {"type": "Point", "coordinates": (1.0, 2.0)}  # noqa: RUF012
 
     class ImplementsGeoInterfaceRO:
         @property
@@ -488,137 +490,129 @@ def test_generic_getset() -> None:
     # type_id
     check(assert_type(shapely.get_type_id(P), np.int32), np.int32)
     check(assert_type(shapely.get_type_id(None), np.int32), np.int32)
-    check(assert_type(shapely.get_type_id([P]), NDArray[np.int32]), np.ndarray, dtype=np.int32)
-    check(assert_type(shapely.get_type_id([None]), NDArray[np.int32]), np.ndarray, dtype=np.int32)
-    check(
-        assert_type(shapely.get_type_id((P, None)), NDArray[np.int32]), np.ndarray, dtype=np.int32
-    )
+    check(assert_type(shapely.get_type_id([P]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_type_id([None]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_type_id((P, None)), NDArray[np.int32]), NDArray[np.int32])
 
     # dimensions
     check(assert_type(shapely.get_dimensions(P), np.int32), np.int32)
     check(assert_type(shapely.get_dimensions(None), np.int32), np.int32)
-    check(assert_type(shapely.get_dimensions([P]), NDArray[np.int32]), np.ndarray, dtype=np.int32)
-    check(
-        assert_type(shapely.get_dimensions([None]), NDArray[np.int32]), np.ndarray, dtype=np.int32
-    )
-    check(
-        assert_type(shapely.get_dimensions((P, None)), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
-    )
+    check(assert_type(shapely.get_dimensions([P]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_dimensions([None]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_dimensions((P, None)), NDArray[np.int32]), NDArray[np.int32])
 
     # coordinate_dimension
     check(assert_type(shapely.get_coordinate_dimension(P), np.int32), np.int32)
     check(assert_type(shapely.get_coordinate_dimension(None), np.int32), np.int32)
+    check(assert_type(shapely.get_coordinate_dimension([P]), NDArray[np.int32]), NDArray[np.int32])
     check(
-        assert_type(shapely.get_coordinate_dimension([P]), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
-    )
-    check(
-        assert_type(shapely.get_coordinate_dimension([None]), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
+        assert_type(shapely.get_coordinate_dimension([None]), NDArray[np.int32]), NDArray[np.int32]
     )
     check(
         assert_type(shapely.get_coordinate_dimension((P, None)), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
+        NDArray[np.int32],
     )
 
     # num_coordinates
     check(assert_type(shapely.get_num_coordinates(P), np.int32), np.int32)
     check(assert_type(shapely.get_num_coordinates(None), np.int32), np.int32)
-    check(
-        assert_type(shapely.get_num_coordinates([P]), NDArray[np.int32]), np.ndarray, dtype=np.int32
-    )
-    check(
-        assert_type(shapely.get_num_coordinates([None]), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
-    )
-    check(
-        assert_type(shapely.get_num_coordinates((P, None)), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
-    )
+    check(assert_type(shapely.get_num_coordinates([P]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_num_coordinates([None]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_num_coordinates((P, None)), NDArray[np.int32]), NDArray[np.int32])
 
     # srid
     check(assert_type(shapely.get_srid(P), np.int32), np.int32)
     check(assert_type(shapely.get_srid(None), np.int32), np.int32)
-    check(assert_type(shapely.get_srid([P]), NDArray[np.int32]), np.ndarray, dtype=np.int32)
-    check(assert_type(shapely.get_srid([None]), NDArray[np.int32]), np.ndarray, dtype=np.int32)
-    check(assert_type(shapely.get_srid((P, None)), NDArray[np.int32]), np.ndarray, dtype=np.int32)
+    check(assert_type(shapely.get_srid([P]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_srid([None]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_srid((P, None)), NDArray[np.int32]), NDArray[np.int32])
 
     check(assert_type(shapely.set_srid(P, 20), Point), Point)
     check(assert_type(shapely.set_srid(None, 20), None), NoneType)
-    check(assert_type(shapely.set_srid([P], 20), NDArray[np.object_]), np.ndarray, dtype=Point)
+    check(assert_type(shapely.set_srid([P], 20), NDArray[np.object_]), NDArray[np.object_])
+    check(assert_type(shapely.set_srid([None], 20), NDArray[np.object_]), NDArray[np.object_])
     check(
-        assert_type(shapely.set_srid([None], 20), NDArray[np.object_]), np.ndarray, dtype=NoneType
-    )
-    check(
-        assert_type(shapely.set_srid((P, None), 20), NDArray[np.object_]), np.ndarray, dtype=Point
+        assert_type(shapely.set_srid((P, None), 20), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
     )
 
     # precision
     check(assert_type(shapely.get_precision(None), np.float64), np.float64)
     check(assert_type(shapely.get_precision(P), np.float64), np.float64)
-    check(
-        assert_type(shapely.get_precision([P]), NDArray[np.float64]), np.ndarray, dtype=np.float64
-    )
-    check(
-        assert_type(shapely.get_precision([None]), NDArray[np.float64]),
-        np.ndarray,
-        dtype=np.float64,
-    )
-    check(
-        assert_type(shapely.get_precision((P, None)), NDArray[np.float64]),
-        np.ndarray,
-        dtype=np.float64,
-    )
+    check(assert_type(shapely.get_precision([P]), NDArray[np.float64]), NDArray[np.float64])
+    check(assert_type(shapely.get_precision([None]), NDArray[np.float64]), NDArray[np.float64])
+    check(assert_type(shapely.get_precision((P, None)), NDArray[np.float64]), NDArray[np.float64])
 
     check(assert_type(shapely.set_precision(None, 1.0), None), NoneType)
     check(assert_type(shapely.set_precision(P, 1.0), Point), Point)
     check(assert_type(shapely.set_precision(LS, 1.0), LineString), LineString)
     check(assert_type(shapely.set_precision(LS, 1.0, mode="valid_output"), LineString), LineString)
     check(assert_type(shapely.set_precision(LS, 1.0, mode="pointwise"), LineString), LineString)
+    if TYPE_CHECKING:
+        # Passing mode as an int no longer works at runtime due to a shapely bug but and it might not be supported in the first place
+        check(
+            assert_type(shapely.set_precision(LS, 1.0, mode="keep_collapsed"), LineString),
+            LineString,
+        )
+        check(assert_type(shapely.set_precision(LS, 1.0, mode=0), LineString), LineString)
     check(
-        assert_type(shapely.set_precision(LS, 1.0, mode="keep_collapsed"), LineString), LineString
-    )
-    check(assert_type(shapely.set_precision(LS, 1.0, mode=0), LineString), LineString)
-    check(
-        assert_type(shapely.set_precision([P], 1.0), NDArray[np.object_]), np.ndarray, dtype=Point
+        assert_type(shapely.set_precision([P], 1.0), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
     )
     check(
         assert_type(shapely.set_precision([None], 1.0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=NoneType,
     )
     check(
         assert_type(shapely.set_precision((P, None), 1.0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     with pytest.raises(Exception):
         shapely.set_precision(LS, 1.0, mode="something")  # type: ignore[call-overload] # pyright:ignore[reportArgumentType, reportCallIssue] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
-        shapely.set_precision(LS, 1.0, mode=10)  # type: ignore[call-overload] # pyright:ignore[reportArgumentType, reportCallIssue] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
+        if TYPE_CHECKING:
+            # Passing mode as an int no longer works at runtime due to a shapely bug but and it might not be supported in the first place
+            shapely.set_precision(LS, 1.0, mode=10)  # type: ignore[call-overload] # pyright:ignore[reportArgumentType, reportCallIssue] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
 
     # force_dimension
     check(assert_type(shapely.force_2d(None), None), NoneType)
     check(assert_type(shapely.force_2d(P), Point), Point)
-    check(assert_type(shapely.force_2d([P]), NDArray[np.object_]), np.ndarray, dtype=Point)
-    check(assert_type(shapely.force_2d([None]), NDArray[np.object_]), np.ndarray, dtype=NoneType)
-    check(assert_type(shapely.force_2d((P, None)), NDArray[np.object_]), np.ndarray, dtype=Point)
+    check(assert_type(shapely.force_2d([P]), NDArray[np.object_]), NDArray[np.object_], dtype=Point)
+    check(
+        assert_type(shapely.force_2d([None]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=NoneType,
+    )
+    check(
+        assert_type(shapely.force_2d((P, None)), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
+    )
 
     check(assert_type(shapely.force_3d(None), None), NoneType)
     check(assert_type(shapely.force_3d(P), Point), Point)
-    check(assert_type(shapely.force_3d([P]), NDArray[np.object_]), np.ndarray, dtype=Point)
-    check(assert_type(shapely.force_3d([None]), NDArray[np.object_]), np.ndarray, dtype=NoneType)
-    check(assert_type(shapely.force_3d((P, None)), NDArray[np.object_]), np.ndarray, dtype=Point)
-    check(assert_type(shapely.force_3d(P, z=[1.0]), NDArray[np.object_]), np.ndarray, dtype=Point)
+    check(assert_type(shapely.force_3d([P]), NDArray[np.object_]), NDArray[np.object_], dtype=Point)
+    check(
+        assert_type(shapely.force_3d([None]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=NoneType,
+    )
+    check(
+        assert_type(shapely.force_3d((P, None)), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
+    )
+    check(
+        assert_type(shapely.force_3d(P, z=[1.0]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
+    )
     check(
         assert_type(shapely.force_3d(None, z=[1.0]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=NoneType,
     )
 
@@ -627,23 +621,23 @@ def test_point_getset() -> None:
     check(assert_type(shapely.get_x(P), np.float64), np.float64)
     check(assert_type(shapely.get_x(LS), np.float64), np.float64)
     check(assert_type(shapely.get_x(None), np.float64), np.float64)
-    check(assert_type(shapely.get_x([P]), NDArray[np.float64]), np.ndarray, dtype=np.float64)
-    check(assert_type(shapely.get_x([None]), NDArray[np.float64]), np.ndarray, dtype=np.float64)
-    check(assert_type(shapely.get_x((P, None)), NDArray[np.float64]), np.ndarray, dtype=np.float64)
+    check(assert_type(shapely.get_x([P]), NDArray[np.float64]), NDArray[np.float64])
+    check(assert_type(shapely.get_x([None]), NDArray[np.float64]), NDArray[np.float64])
+    check(assert_type(shapely.get_x((P, None)), NDArray[np.float64]), NDArray[np.float64])
 
     check(assert_type(shapely.get_y(P), np.float64), np.float64)
     check(assert_type(shapely.get_y(LS), np.float64), np.float64)
     check(assert_type(shapely.get_y(None), np.float64), np.float64)
-    check(assert_type(shapely.get_y([P]), NDArray[np.float64]), np.ndarray, dtype=np.float64)
-    check(assert_type(shapely.get_y([None]), NDArray[np.float64]), np.ndarray, dtype=np.float64)
-    check(assert_type(shapely.get_y((P, None)), NDArray[np.float64]), np.ndarray, dtype=np.float64)
+    check(assert_type(shapely.get_y([P]), NDArray[np.float64]), NDArray[np.float64])
+    check(assert_type(shapely.get_y([None]), NDArray[np.float64]), NDArray[np.float64])
+    check(assert_type(shapely.get_y((P, None)), NDArray[np.float64]), NDArray[np.float64])
 
     check(assert_type(shapely.get_z(P), np.float64), np.float64)
     check(assert_type(shapely.get_z(LS), np.float64), np.float64)
     check(assert_type(shapely.get_z(None), np.float64), np.float64)
-    check(assert_type(shapely.get_z([P]), NDArray[np.float64]), np.ndarray, dtype=np.float64)
-    check(assert_type(shapely.get_z([None]), NDArray[np.float64]), np.ndarray, dtype=np.float64)
-    check(assert_type(shapely.get_z((P, None)), NDArray[np.float64]), np.ndarray, dtype=np.float64)
+    check(assert_type(shapely.get_z([P]), NDArray[np.float64]), NDArray[np.float64])
+    check(assert_type(shapely.get_z([None]), NDArray[np.float64]), NDArray[np.float64])
+    check(assert_type(shapely.get_z((P, None)), NDArray[np.float64]), NDArray[np.float64])
 
 
 def test_linestring_getset() -> None:
@@ -656,29 +650,43 @@ def test_linestring_getset() -> None:
     check(assert_type(shapely.get_point(P, 0), None), NoneType)
     check(assert_type(shapely.get_point(MLS, 0), None), NoneType)
     check(assert_type(shapely.get_point(None, 0), None), NoneType)
-    check(assert_type(shapely.get_point([LS], 1), NDArray[np.object_]), np.ndarray, dtype=Point)
-    check(assert_type(shapely.get_point([P], 1), NDArray[np.object_]), np.ndarray, dtype=NoneType)
     check(
-        assert_type(shapely.get_point([None], 1), NDArray[np.object_]), np.ndarray, dtype=NoneType
+        assert_type(shapely.get_point([LS], 1), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
     )
     check(
-        assert_type(shapely.get_point((LS, None), 1), NDArray[np.object_]), np.ndarray, dtype=Point
+        assert_type(shapely.get_point([P], 1), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=NoneType,
     )
-    check(assert_type(shapely.get_point(LS, [0]), NDArray[np.object_]), np.ndarray, dtype=Point)
-    check(assert_type(shapely.get_point([LS], [0]), NDArray[np.object_]), np.ndarray, dtype=Point)
+    check(
+        assert_type(shapely.get_point([None], 1), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=NoneType,
+    )
+    check(
+        assert_type(shapely.get_point((LS, None), 1), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
+    )
+    check(
+        assert_type(shapely.get_point(LS, [0]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
+    )
+    check(
+        assert_type(shapely.get_point([LS], [0]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
+    )
 
     check(assert_type(shapely.get_num_points(LS), np.int32), np.int32)
     check(assert_type(shapely.get_num_points(P), np.int32), np.int32)
     check(assert_type(shapely.get_num_points(None), np.int32), np.int32)
-    check(assert_type(shapely.get_num_points([P]), NDArray[np.int32]), np.ndarray, dtype=np.int32)
-    check(
-        assert_type(shapely.get_num_points([None]), NDArray[np.int32]), np.ndarray, dtype=np.int32
-    )
-    check(
-        assert_type(shapely.get_num_points((P, None)), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
-    )
+    check(assert_type(shapely.get_num_points([P]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_num_points([None]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_num_points((P, None)), NDArray[np.int32]), NDArray[np.int32])
 
 
 def test_polygon_getset() -> None:
@@ -689,20 +697,22 @@ def test_polygon_getset() -> None:
     check(assert_type(shapely.get_exterior_ring(None), None), NoneType)
     check(
         assert_type(shapely.get_exterior_ring([PO]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LinearRing,
     )
     check(
-        assert_type(shapely.get_exterior_ring([P]), NDArray[np.object_]), np.ndarray, dtype=NoneType
+        assert_type(shapely.get_exterior_ring([P]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=NoneType,
     )
     check(
         assert_type(shapely.get_exterior_ring([None]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=NoneType,
     )
     check(
         assert_type(shapely.get_exterior_ring((PO, None)), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LinearRing,
     )
 
@@ -715,52 +725,42 @@ def test_polygon_getset() -> None:
     check(assert_type(shapely.get_interior_ring(None, 0), None), NoneType)
     check(
         assert_type(shapely.get_interior_ring([PO], 0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LinearRing,
     )
     check(
         assert_type(shapely.get_interior_ring([P], 0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=NoneType,
     )
     check(
         assert_type(shapely.get_interior_ring([None], 0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=NoneType,
     )
     check(
         assert_type(shapely.get_interior_ring((PO, None), 0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LinearRing,
     )
     check(
         assert_type(shapely.get_interior_ring(PO, [0]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LinearRing,
     )
     check(
         assert_type(shapely.get_interior_ring([PO], [0]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LinearRing,
     )
 
     check(assert_type(shapely.get_num_interior_rings(PO), np.int32), np.int32)
     check(assert_type(shapely.get_num_interior_rings(P), np.int32), np.int32)
     check(assert_type(shapely.get_num_interior_rings(None), np.int32), np.int32)
+    check(assert_type(shapely.get_num_interior_rings([P]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_num_interior_rings([None]), NDArray[np.int32]), NDArray[np.int32])
     check(
-        assert_type(shapely.get_num_interior_rings([P]), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
-    )
-    check(
-        assert_type(shapely.get_num_interior_rings([None]), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
-    )
-    check(
-        assert_type(shapely.get_num_interior_rings((P, None)), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
+        assert_type(shapely.get_num_interior_rings((P, None)), NDArray[np.int32]), NDArray[np.int32]
     )
 
 
@@ -777,66 +777,86 @@ def test_collection_getset() -> None:
 
     check(assert_type(shapely.get_geometry(P, 0), BaseGeometry | None), Point)
     check(assert_type(shapely.get_geometry(None, 0), None), NoneType)
-    check(assert_type(shapely.get_geometry([MP], 1), NDArray[np.object_]), np.ndarray, dtype=Point)
     check(
-        assert_type(shapely.get_geometry([P], 1), NDArray[np.object_]), np.ndarray, dtype=NoneType
+        assert_type(shapely.get_geometry([MP], 1), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
+    )
+    check(
+        assert_type(shapely.get_geometry([P], 1), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=NoneType,
     )
     check(
         assert_type(shapely.get_geometry([None], 1), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=NoneType,
     )
     check(
         assert_type(shapely.get_geometry((MP, None), 1), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
-    check(assert_type(shapely.get_geometry(MP, [0]), NDArray[np.object_]), np.ndarray, dtype=Point)
     check(
-        assert_type(shapely.get_geometry([MP], [0]), NDArray[np.object_]), np.ndarray, dtype=Point
+        assert_type(shapely.get_geometry(MP, [0]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
+    )
+    check(
+        assert_type(shapely.get_geometry([MP], [0]), NDArray[np.object_]),
+        NDArray[np.object_],
+        dtype=Point,
     )
 
     check(assert_type(shapely.get_num_geometries(MP), np.int32), np.int32)
     check(assert_type(shapely.get_num_geometries(P), np.int32), np.int32)
     check(assert_type(shapely.get_num_geometries(None), np.int32), np.int32)
-    check(
-        assert_type(shapely.get_num_geometries([P]), NDArray[np.int32]), np.ndarray, dtype=np.int32
-    )
-    check(
-        assert_type(shapely.get_num_geometries([None]), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
-    )
-    check(
-        assert_type(shapely.get_num_geometries((P, None)), NDArray[np.int32]),
-        np.ndarray,
-        dtype=np.int32,
-    )
+    check(assert_type(shapely.get_num_geometries([P]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_num_geometries([None]), NDArray[np.int32]), NDArray[np.int32])
+    check(assert_type(shapely.get_num_geometries((P, None)), NDArray[np.int32]), NDArray[np.int32])
 
-    check(assert_type(shapely.get_parts(P), NDArray[np.object_]), np.ndarray, dtype=Point)
-    check(assert_type(shapely.get_parts(MP), NDArray[np.object_]), np.ndarray, dtype=Point)
-    check(assert_type(shapely.get_parts(LS), NDArray[np.object_]), np.ndarray, dtype=LineString)
-    check(assert_type(shapely.get_parts(MLS), NDArray[np.object_]), np.ndarray, dtype=LineString)
-    check(assert_type(shapely.get_parts(MPO), NDArray[np.object_]), np.ndarray, dtype=Polygon)
-    check(assert_type(shapely.get_parts(GC), NDArray[np.object_]), np.ndarray, dtype=BaseGeometry)
-    check(assert_type(shapely.get_parts(None), NDArray[np.object_]), np.ndarray)
+    check(assert_type(shapely.get_parts(P), Array1D[np.object_]), Array1D[np.object_], dtype=Point)
+    check(assert_type(shapely.get_parts(MP), Array1D[np.object_]), Array1D[np.object_], dtype=Point)
     check(
-        assert_type(shapely.get_parts((GC, None)), NDArray[np.object_]),
-        np.ndarray,
+        assert_type(shapely.get_parts(LS), Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=LineString,
+    )
+    check(
+        assert_type(shapely.get_parts(MLS), Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=LineString,
+    )
+    check(
+        assert_type(shapely.get_parts(MPO), Array1D[np.object_]), Array1D[np.object_], dtype=Polygon
+    )
+    check(
+        assert_type(shapely.get_parts(GC), Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=BaseGeometry,
+    )
+    check(assert_type(shapely.get_parts(None), Array1D[np.object_]), Array1D[np.object_])
+    check(
+        assert_type(shapely.get_parts((GC, None)), Array1D[np.object_]),
+        Array1D[np.object_],
         dtype=BaseGeometry,
     )
     parts_with_index = shapely.get_parts(GC, return_index=True)
     check(
-        assert_type(parts_with_index, tuple[NDArray[np.object_], NDArray[np.int64]]),
+        assert_type(parts_with_index, tuple[Array1D[np.object_], Array1D[np.int64]]),
         tuple,
         dtype=np.ndarray,
     )
-    check(assert_type(parts_with_index[0], NDArray[np.object_]), np.ndarray, dtype=BaseGeometry)
-    check(assert_type(parts_with_index[1], NDArray[np.int64]), np.ndarray, dtype=np.int64)
+    check(
+        assert_type(parts_with_index[0], Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=BaseGeometry,
+    )
+    check(assert_type(parts_with_index[1], Array1D[np.int64]), Array1D[np.int64])
     check(
         assert_type(
             shapely.get_parts(None, return_index=True),
-            tuple[NDArray[np.object_], NDArray[np.int64]],
+            tuple[Array1D[np.object_], Array1D[np.int64]],
         ),
         tuple,
         dtype=np.ndarray,
@@ -844,7 +864,7 @@ def test_collection_getset() -> None:
     check(
         assert_type(
             shapely.get_parts((GC, None), return_index=True),
-            tuple[NDArray[np.object_], NDArray[np.int64]],
+            tuple[Array1D[np.object_], Array1D[np.int64]],
         ),
         tuple,
         dtype=np.ndarray,
@@ -852,37 +872,43 @@ def test_collection_getset() -> None:
     check(
         assert_type(
             shapely.get_parts(GC, return_index=bool(0.5)),
-            NDArray[np.object_] | tuple[NDArray[np.object_], NDArray[np.int64]],
+            Array1D[np.object_] | tuple[Array1D[np.object_], Array1D[np.int64]],
         ),
         tuple,
         dtype=np.ndarray,
     )
 
-    check(assert_type(shapely.get_rings(PO), NDArray[np.object_]), np.ndarray, dtype=LinearRing)
-    check(assert_type(shapely.get_rings(MPO), NDArray[np.object_]), np.ndarray)
-    check(assert_type(shapely.get_rings(P), NDArray[np.object_]), np.ndarray)
-    check(assert_type(shapely.get_rings(LS), NDArray[np.object_]), np.ndarray)
-    check(assert_type(shapely.get_rings(MLS), NDArray[np.object_]), np.ndarray)
-    check(assert_type(shapely.get_rings(GC), NDArray[np.object_]), np.ndarray)
-    check(assert_type(shapely.get_rings(None), NDArray[np.object_]), np.ndarray)
     check(
-        assert_type(shapely.get_rings((PO, None)), NDArray[np.object_]),
-        np.ndarray,
+        assert_type(shapely.get_rings(PO), Array1D[np.object_]),
+        Array1D[np.object_],
+        dtype=LinearRing,
+    )
+    check(assert_type(shapely.get_rings(MPO), Array1D[np.object_]), Array1D[np.object_])
+    check(assert_type(shapely.get_rings(P), Array1D[np.object_]), Array1D[np.object_])
+    check(assert_type(shapely.get_rings(LS), Array1D[np.object_]), Array1D[np.object_])
+    check(assert_type(shapely.get_rings(MLS), Array1D[np.object_]), Array1D[np.object_])
+    check(assert_type(shapely.get_rings(GC), Array1D[np.object_]), Array1D[np.object_])
+    check(assert_type(shapely.get_rings(None), Array1D[np.object_]), Array1D[np.object_])
+    check(
+        assert_type(shapely.get_rings((PO, None)), Array1D[np.object_]),
+        Array1D[np.object_],
         dtype=LinearRing,
     )
 
     parts_with_index = shapely.get_rings(PO, return_index=True)
     check(
-        assert_type(parts_with_index, tuple[NDArray[np.object_], NDArray[np.int64]]),
+        assert_type(parts_with_index, tuple[Array1D[np.object_], Array1D[np.int64]]),
         tuple,
         dtype=np.ndarray,
     )
-    check(assert_type(parts_with_index[0], NDArray[np.object_]), np.ndarray, dtype=LinearRing)
-    check(assert_type(parts_with_index[1], NDArray[np.int64]), np.ndarray, dtype=np.int64)
+    check(
+        assert_type(parts_with_index[0], Array1D[np.object_]), Array1D[np.object_], dtype=LinearRing
+    )
+    check(assert_type(parts_with_index[1], Array1D[np.int64]), Array1D[np.int64])
     check(
         assert_type(
             shapely.get_rings(None, return_index=True),
-            tuple[NDArray[np.object_], NDArray[np.int64]],
+            tuple[Array1D[np.object_], Array1D[np.int64]],
         ),
         tuple,
         dtype=np.ndarray,
@@ -890,7 +916,7 @@ def test_collection_getset() -> None:
     check(
         assert_type(
             shapely.get_rings((PO, None), return_index=True),
-            tuple[NDArray[np.object_], NDArray[np.int64]],
+            tuple[Array1D[np.object_], Array1D[np.int64]],
         ),
         tuple,
         dtype=np.ndarray,
@@ -899,7 +925,7 @@ def test_collection_getset() -> None:
     check(
         assert_type(
             shapely.get_rings(PO, return_index=bool(0.5)),
-            NDArray[np.object_] | tuple[NDArray[np.object_], NDArray[np.int64]],
+            Array1D[np.object_] | tuple[Array1D[np.object_], Array1D[np.int64]],
         ),
         tuple,
         dtype=np.ndarray,

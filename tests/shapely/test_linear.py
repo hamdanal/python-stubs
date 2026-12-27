@@ -6,10 +6,9 @@ from typing import assert_type
 import numpy as np
 import pytest
 import shapely
-from numpy.typing import NDArray
 from shapely import GeometryCollection, LineString, MultiLineString, MultiPoint, Point, Polygon
 
-from tests import check
+from tests import NDArray, check
 
 P = Point(1, 2)
 LS = LineString([(0, 0), (1, 1)])
@@ -27,17 +26,17 @@ def test_line_interpolate_point() -> None:
     check(assert_type(shapely.line_interpolate_point(None, 1.0), None), NoneType)
     check(
         assert_type(shapely.line_interpolate_point([MLS, LS], 1.0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     check(
         assert_type(shapely.line_interpolate_point((MLS, LS, None), 1.0), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     check(
         assert_type(shapely.line_interpolate_point(MLS, [1.0]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     check(assert_type(shapely.line_interpolate_point(LS, 1.0, normalized=True), Point), Point)
@@ -45,7 +44,7 @@ def test_line_interpolate_point() -> None:
         assert_type(
             shapely.line_interpolate_point([MLS, LS], 1.0, normalized=True), NDArray[np.object_]
         ),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=Point,
     )
     with pytest.raises(TypeError):
@@ -63,24 +62,19 @@ def test_line_locate_point() -> None:
     check(assert_type(shapely.line_locate_point(None, None), np.float64), np.float64)
     check(
         assert_type(shapely.line_locate_point([MLS, LS], P), NDArray[np.float64]),
-        np.ndarray,
-        dtype=np.float64,
+        NDArray[np.float64],
     )
     check(
         assert_type(shapely.line_locate_point((MLS, LS, None), P), NDArray[np.float64]),
-        np.ndarray,
-        dtype=np.float64,
+        NDArray[np.float64],
     )
     check(
-        assert_type(shapely.line_locate_point(MLS, [P]), NDArray[np.float64]),
-        np.ndarray,
-        dtype=np.float64,
+        assert_type(shapely.line_locate_point(MLS, [P]), NDArray[np.float64]), NDArray[np.float64]
     )
     check(assert_type(shapely.line_locate_point(LS, P, normalized=True), np.float64), np.float64)
     check(
         assert_type(shapely.line_locate_point([MLS, LS], P, normalized=True), NDArray[np.float64]),
-        np.ndarray,
-        dtype=np.float64,
+        NDArray[np.float64],
     )
     with pytest.raises(Exception):
         shapely.line_locate_point(P, P)  # type: ignore[call-overload] # pyright:ignore[reportCallIssue, reportArgumentType] # ty:ignore[no-matching-overload] # pyrefly:ignore[no-matching-overload]
@@ -99,12 +93,12 @@ def test_line_merge() -> None:
     check(assert_type(shapely.line_merge(None), None), NoneType)
     check(
         assert_type(shapely.line_merge([LS, None]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LineString,
     )
     check(
         assert_type(shapely.line_merge((MLS, LS, P, None)), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=MultiLineString,
     )
     check(assert_type(shapely.line_merge(LS, directed=True), LineMergeType), LineString)
@@ -120,22 +114,22 @@ def test_shared_paths() -> None:
     check(assert_type(shapely.shared_paths(None, None), None), NoneType)
     check(
         assert_type(shapely.shared_paths([MLS, LS], LS), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=GeometryCollection,
     )
     check(
         assert_type(shapely.shared_paths((MLS, None), LS), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=GeometryCollection,
     )
     check(
         assert_type(shapely.shared_paths(MLS, [LS]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=GeometryCollection,
     )
     check(
         assert_type(shapely.shared_paths([MLS], [LS]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=GeometryCollection,
     )
     with pytest.raises(Exception):
@@ -155,21 +149,21 @@ def test_shortest_line() -> None:
     check(assert_type(shapely.shortest_line(None, None), None), NoneType)
     check(
         assert_type(shapely.shortest_line([MLS, LS], LS), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LineString,
     )
     check(
         assert_type(shapely.shortest_line((MLS, None), LS), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LineString,
     )
     check(
         assert_type(shapely.shortest_line(MLS, [LS]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LineString,
     )
     check(
         assert_type(shapely.shortest_line([MLS], [LS]), NDArray[np.object_]),
-        np.ndarray,
+        NDArray[np.object_],
         dtype=LineString,
     )

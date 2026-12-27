@@ -1,5 +1,6 @@
 from collections.abc import Collection, Iterable, Mapping, MutableMapping
-from typing import Any, Protocol, SupportsFloat, SupportsIndex, TypedDict, type_check_only
+from typing import Any, Protocol, SupportsFloat, SupportsIndex, type_check_only
+from typing_extensions import TypedDict
 
 import numpy as np
 
@@ -21,14 +22,18 @@ type FloatVectorLike = VectorLike[Float, np.floating | np.integer | np.bool]
 
 # File I/O related
 @type_check_only
-class FromJsonKwds(TypedDict, total=False):  # keep inline with pandapower.file_io functions
-    convert: bool
-    encryption_key: str | None
-    elements_to_deserialize: Iterable[str] | None
-    keep_serialized_elements: bool
-    add_basic_std_types: bool
-    replace_elements: Mapping[str, str] | None
-    empty_dict_like_object: MutableMapping[str, Any] | None
+class FromJsonKwds(TypedDict, total=False, closed=True):  # keep inline with pandapower.file_io functions
+    convert: bool  # = True
+    encryption_key: str | None  # = None
+    elements_to_deserialize: Iterable[str] | None  # = None
+    keep_serialized_elements: bool  # = True
+    add_basic_std_types: bool  # = False
+    replace_elements: Mapping[str, str] | None  # = None
+    empty_dict_like_object: MutableMapping[str, Any] | None  # = None
+    ignore_unknown_objects: bool  # = False
+    drop_invalid_geodata: bool  # = False
+    omit_tables: Iterable[str] | None  # = None
+    omit_modules: Iterable[str] | None  # = None
 
 @type_check_only
 class SupportsToWkt(Protocol):
@@ -41,7 +46,7 @@ class SupportsGeoInterface(Protocol):
 
 type ConvertibleToCRS = str | int | tuple[str, str] | list[str] | dict[str, Any] | SupportsToWkt
 
-from pandapower.auxiliary import pandapowerNet  # noqa: E402
+from pandapower.auxiliary import pandapowerNet
 
 class RunPPFunc(Protocol):
     def __call__(self, net: pandapowerNet, *, calculate_voltage_angles: bool, **kwargs) -> object: ...

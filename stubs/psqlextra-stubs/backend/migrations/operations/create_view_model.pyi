@@ -7,7 +7,6 @@ from django.db.migrations.state import ProjectState
 from django.db.models import Field
 
 class PostgresCreateViewModel(CreateModel):
-    serialization_expand_args: list[str]
     view_options: Mapping[Incomplete, Incomplete]
     def __init__(
         self,

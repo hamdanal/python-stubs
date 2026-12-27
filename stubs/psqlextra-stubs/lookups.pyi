@@ -1,14 +1,10 @@
 from _typeshed import Incomplete
 
 from django.db.models import lookups
-from django.db.models.fields import Field, related_lookups
-from django.db.models.fields.related import ForeignObject
+from django.db.models.fields import related_lookups
 
 class InValuesLookupMixin:
-    def as_sql(self, compiler: Incomplete, connection: Incomplete) -> str: ...
+    def as_sql(self, compiler: Incomplete, connection: Incomplete) -> tuple[str, tuple[str | int, ...]]: ...
 
-@Field.register_lookup
 class InValuesLookup(InValuesLookupMixin, lookups.In): ...
-
-@ForeignObject.register_lookup
 class InValuesRelatedLookup(InValuesLookupMixin, related_lookups.RelatedIn): ...

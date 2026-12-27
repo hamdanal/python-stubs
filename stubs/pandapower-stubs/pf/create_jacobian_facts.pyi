@@ -1,6 +1,6 @@
 from typing import Final
 
-from scipy.sparse import csr_array, csr_matrix  # type: ignore[import-untyped]
+from scipy.sparse import csr_array, csr_matrix  # type: ignore[import-untyped] # pyrefly:ignore[untyped-import]
 
 SMALL_NUMBER: Final = 1e-9
 

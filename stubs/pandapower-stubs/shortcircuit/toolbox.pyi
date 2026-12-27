@@ -5,7 +5,7 @@ import numpy as np
 from pandapower._typing import Array2D
 from pandapower.auxiliary import pandapowerNet
 
-__all__ = ["detect_power_station_unit", "calc_sc_on_line"]
+__all__ = ["calc_sc_on_line", "detect_power_station_unit"]
 
 def detect_power_station_unit(
     net: pandapowerNet, mode: Literal["auto", "trafo"] = "auto", max_gen_voltage_kv: float = 80, max_distance_km: float = 0.01

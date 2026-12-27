@@ -1,7 +1,5 @@
 from django import db
-from psycopg import (  # type: ignore[import-not-found] # pyright: ignore[reportMissingImports]  # ty:ignore[unresolved-import] # pyrefly:ignore[missing-import]
-    Error as _Psycopg3Error,
-)
+from psycopg import Error as _Psycopg3Error  # type: ignore[import-not-found] # pyright: ignore[reportMissingImports]  # ty:ignore[import-not-found] # pyrefly:ignore[missing-import]
 from psycopg2 import Error as _Psycopg2Error
 
 Psycopg2Error: type[_Psycopg2Error] | None

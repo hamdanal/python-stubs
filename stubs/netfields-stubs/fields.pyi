@@ -1,235 +1,36 @@
 from _typeshed import Unused
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from ipaddress import IPv4Interface, IPv4Network, IPv6Interface, IPv6Network
-from typing import Literal, overload
+from typing_extensions import TypeVar
 
-from django.db.models.expressions import Combinable
-from django.db.models.fields import Field, _ErrorMessagesToOverride, _ValidatorCallable
+from django.db.models.fields import Field
 from netaddr import EUI
 
 from netfields.forms import CidrAddressFormField, InetAddressFormField, NoPrefixInetAddressFormField
 
 NET_OPERATORS: dict[str, str]
 NET_TEXT_OPERATORS: list[str]
+_InetAddress_ST_contra = TypeVar("_InetAddress_ST_contra", contravariant=True, default=IPv4Interface | IPv6Interface | str)
+_InetAddress_GT_co = TypeVar("_InetAddress_GT_co", covariant=True, default=IPv4Interface | IPv6Interface)
 
-class InetAddressField[I: IPv4Interface | IPv6Interface | None](Field[I | Combinable, I]):
-    @overload
-    def __new__(
-        cls,
-        verbose_name: str | None = None,
-        name: str | None = None,
-        primary_key: bool = False,
-        max_length: int | None = None,
-        unique: bool = False,
-        blank: bool = False,
-        null: Literal[False] = False,
-        db_index: bool = False,
-        default: I | Callable[[], I] | None = ...,
-        editable: bool = True,
-        auto_created: bool = False,
-        serialize: bool = True,
-        unique_for_date: str | None = None,
-        unique_for_month: str | None = None,
-        unique_for_year: str | None = None,
-        choices: Iterable[tuple[I, str] | tuple[str, Iterable[tuple[I, str]]]] | None = None,
-        help_text: str = "",
-        db_column: str | None = None,
-        db_tablespace: str | None = None,
-        validators: Iterable[_ValidatorCallable] = (),
-        error_messages: _ErrorMessagesToOverride | None = None,
-        store_prefix_length: bool = True,
-    ) -> InetAddressField[IPv4Interface | IPv6Interface]: ...
-    @overload
-    def __new__(
-        cls,
-        verbose_name: str | None = None,
-        name: str | None = None,
-        primary_key: bool = False,
-        max_length: int | None = None,
-        unique: bool = False,
-        blank: bool = False,
-        *,
-        null: Literal[True],
-        db_index: bool = False,
-        default: I | Callable[[], I] = ...,
-        editable: bool = True,
-        auto_created: bool = False,
-        serialize: bool = True,
-        unique_for_date: str | None = None,
-        unique_for_month: str | None = None,
-        unique_for_year: str | None = None,
-        choices: Iterable[tuple[I, str] | tuple[str, Iterable[tuple[I, str]]]] | None = None,
-        help_text: str = "",
-        db_column: str | None = None,
-        db_tablespace: str | None = None,
-        validators: Iterable[_ValidatorCallable] = (),
-        error_messages: _ErrorMessagesToOverride | None = None,
-        store_prefix_length: bool = ...,
-    ) -> InetAddressField[IPv4Interface | IPv6Interface | None]: ...
+class InetAddressField(Field[_InetAddress_ST_contra, _InetAddress_GT_co]):
     def python_type(self) -> Callable[..., IPv4Interface | IPv6Interface]: ...
     def form_class(self) -> type[InetAddressFormField | NoPrefixInetAddressFormField]: ...
 
-class CidrAddressField[N: IPv4Network | IPv6Network | None](Field[N | Combinable, N]):
-    @overload
-    def __new__(
-        cls,
-        verbose_name: str | None = None,
-        name: str | None = None,
-        primary_key: bool = False,
-        max_length: int | None = None,
-        unique: bool = False,
-        blank: bool = False,
-        null: Literal[False] = False,
-        db_index: bool = False,
-        default: N | Callable[[], N] | None = ...,
-        editable: bool = True,
-        auto_created: bool = False,
-        serialize: bool = True,
-        unique_for_date: str | None = None,
-        unique_for_month: str | None = None,
-        unique_for_year: str | None = None,
-        choices: Iterable[tuple[N, str] | tuple[str, Iterable[tuple[N, str]]]] | None = None,
-        help_text: str = "",
-        db_column: str | None = None,
-        db_tablespace: str | None = None,
-        validators: Iterable[_ValidatorCallable] = (),
-        error_messages: _ErrorMessagesToOverride | None = None,
-    ) -> CidrAddressField[IPv4Network | IPv6Network]: ...
-    @overload
-    def __new__(
-        cls,
-        verbose_name: str | None = None,
-        name: str | None = None,
-        primary_key: bool = False,
-        max_length: int | None = None,
-        unique: bool = False,
-        blank: bool = False,
-        *,
-        null: Literal[True],
-        db_index: bool = False,
-        default: N | Callable[[], N] = ...,
-        editable: bool = True,
-        auto_created: bool = False,
-        serialize: bool = True,
-        unique_for_date: str | None = None,
-        unique_for_month: str | None = None,
-        unique_for_year: str | None = None,
-        choices: Iterable[tuple[N, str] | tuple[str, Iterable[tuple[N, str]]]] | None = None,
-        help_text: str = "",
-        db_column: str | None = None,
-        db_tablespace: str | None = None,
-        validators: Iterable[_ValidatorCallable] = (),
-        error_messages: _ErrorMessagesToOverride | None = None,
-    ) -> CidrAddressField[IPv4Network | IPv6Network | None]: ...
+_CidrAddress_ST_contra = TypeVar("_CidrAddress_ST_contra", contravariant=True, default=IPv4Network | IPv6Network | str)
+_CidrAddress_GT_co = TypeVar("_CidrAddress_GT_co", covariant=True, default=IPv4Network | IPv6Network)
+
+class CidrAddressField(Field[_CidrAddress_ST_contra, _CidrAddress_GT_co]):
     def python_type(self) -> Callable[..., IPv4Network | IPv6Network]: ...
     def form_class(self) -> type[CidrAddressFormField]: ...
 
-class MACAddressField[E: EUI | None](Field[E | Combinable, E]):
-    @overload
-    def __new__(
-        cls,
-        verbose_name: str | None = None,
-        name: str | None = None,
-        primary_key: bool = False,
-        max_length: int | None = None,
-        unique: bool = False,
-        blank: bool = False,
-        null: Literal[False] = False,
-        db_index: bool = False,
-        default: E | Callable[[], E] | None = ...,
-        editable: bool = True,
-        auto_created: bool = False,
-        serialize: bool = True,
-        unique_for_date: str | None = None,
-        unique_for_month: str | None = None,
-        unique_for_year: str | None = None,
-        choices: Iterable[tuple[E, str] | tuple[str, Iterable[tuple[E, str]]]] | None = None,
-        help_text: str = "",
-        db_column: str | None = None,
-        db_tablespace: str | None = None,
-        validators: Iterable[_ValidatorCallable] = (),
-        error_messages: _ErrorMessagesToOverride | None = None,
-    ) -> MACAddressField[EUI]: ...
-    @overload
-    def __new__(
-        cls,
-        verbose_name: str | None = None,
-        name: str | None = None,
-        primary_key: bool = False,
-        max_length: int | None = None,
-        unique: bool = False,
-        blank: bool = False,
-        *,
-        null: Literal[True],
-        db_index: bool = False,
-        default: E | Callable[[], E] = ...,
-        editable: bool = True,
-        auto_created: bool = False,
-        serialize: bool = True,
-        unique_for_date: str | None = None,
-        unique_for_month: str | None = None,
-        unique_for_year: str | None = None,
-        choices: Iterable[tuple[E, str] | tuple[str, Iterable[tuple[E, str]]]] | None = None,
-        help_text: str = "",
-        db_column: str | None = None,
-        db_tablespace: str | None = None,
-        validators: Iterable[_ValidatorCallable] = (),
-        error_messages: _ErrorMessagesToOverride | None = None,
-    ) -> MACAddressField[EUI | None]: ...
-    def from_db_value(self, value: str, expression: Unused, connection: Unused, *args: Unused) -> EUI | None: ...
-    def get_db_prep_value(self, value: int | str | EUI | None, connection: Unused, prepared: bool = False) -> str: ...
+_EUI_ST_contra = TypeVar("_EUI_ST_contra", contravariant=True, default=EUI | str)
+_EUI_GT_co = TypeVar("_EUI_GT_co", covariant=True, default=EUI)
 
-class MACAddress8Field[E: EUI | None](Field[E | Combinable, E]):
-    @overload
-    def __new__(
-        cls,
-        verbose_name: str | None = None,
-        name: str | None = None,
-        primary_key: bool = False,
-        max_length: int | None = None,
-        unique: bool = False,
-        blank: bool = False,
-        null: Literal[False] = False,
-        db_index: bool = False,
-        default: E | Callable[[], E] | None = ...,
-        editable: bool = True,
-        auto_created: bool = False,
-        serialize: bool = True,
-        unique_for_date: str | None = None,
-        unique_for_month: str | None = None,
-        unique_for_year: str | None = None,
-        choices: Iterable[tuple[E, str] | tuple[str, Iterable[tuple[E, str]]]] | None = None,
-        help_text: str = "",
-        db_column: str | None = None,
-        db_tablespace: str | None = None,
-        validators: Iterable[_ValidatorCallable] = (),
-        error_messages: _ErrorMessagesToOverride | None = None,
-    ) -> MACAddress8Field[EUI]: ...
-    @overload
-    def __new__(
-        cls,
-        verbose_name: str | None = None,
-        name: str | None = None,
-        primary_key: bool = False,
-        max_length: int | None = None,
-        unique: bool = False,
-        blank: bool = False,
-        *,
-        null: Literal[True],
-        db_index: bool = False,
-        default: E | Callable[[], E] = ...,
-        editable: bool = True,
-        auto_created: bool = False,
-        serialize: bool = True,
-        unique_for_date: str | None = None,
-        unique_for_month: str | None = None,
-        unique_for_year: str | None = None,
-        choices: Iterable[tuple[E, str] | tuple[str, Iterable[tuple[E, str]]]] | None = None,
-        help_text: str = "",
-        db_column: str | None = None,
-        db_tablespace: str | None = None,
-        validators: Iterable[_ValidatorCallable] = (),
-        error_messages: _ErrorMessagesToOverride | None = None,
-    ) -> MACAddress8Field[EUI | None]: ...
+class MACAddressField(Field[_EUI_ST_contra, _EUI_GT_co]):
     def from_db_value(self, value: str, expression: Unused, connection: Unused, *args: Unused) -> EUI | None: ...
-    def get_db_prep_value(self, value: int | str | EUI | None, connection: Unused, prepared: bool = False) -> str: ...
+    def get_db_prep_value(self, value: object, connection: Unused, prepared: bool = False) -> str: ...
+
+class MACAddress8Field(Field[_EUI_ST_contra, _EUI_GT_co]):
+    def from_db_value(self, value: str, expression: Unused, connection: Unused, *args: Unused) -> EUI | None: ...
+    def get_db_prep_value(self, value: object, connection: Unused, prepared: bool = False) -> str: ...

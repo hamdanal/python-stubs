@@ -2,9 +2,7 @@ from _typeshed import Incomplete
 from collections.abc import Iterable
 from typing import Literal
 
-from graph_tool import (  # type: ignore[import-not-found] # pyright: ignore[reportMissingImports] # ty:ignore[unresolved-import] # pyrefly:ignore[missing-import]
-    Graph,
-)
+from graph_tool import Graph  # type: ignore[import-not-found] # pyright: ignore[reportMissingImports] # ty:ignore[import-not-found] # pyrefly:ignore[missing-import]
 
 class GraphToolInterface(Graph):  # type: ignore[misc] # pyright: ignore[reportUntypedBaseClass]
     pp_buses: set[int]

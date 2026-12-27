@@ -1,4 +1,4 @@
-from scipy.sparse import csr_matrix  # type: ignore[import-untyped]
+from scipy.sparse import csr_matrix  # type: ignore[import-untyped] # pyrefly:ignore[untyped-import]
 
 from pandapower._typing import Float, Int
 

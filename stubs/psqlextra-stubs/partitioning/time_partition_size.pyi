@@ -3,7 +3,7 @@ import enum
 
 from dateutil.relativedelta import relativedelta
 
-__all__ = ["PostgresTimePartitionUnit", "PostgresTimePartitionSize"]
+__all__ = ["PostgresTimePartitionSize", "PostgresTimePartitionUnit"]
 
 class PostgresTimePartitionUnit(enum.Enum):
     YEARS = "years"

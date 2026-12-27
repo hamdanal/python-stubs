@@ -41,7 +41,7 @@ def test_geometry() -> None:
     check(assert_type(gdf.set_geometry([Point(1, 2), Point(3, 4)]), GeoDataFrame), GeoDataFrame)
     check(assert_type(gdf.set_geometry("geometry"), GeoDataFrame), GeoDataFrame)
     with pytest.raises(Exception):
-        gdf.set_geometry([1, 2])  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # pyrefly:ignore[bad-argument-type]
+        gdf.set_geometry([1, 2])  # type: ignore[arg-type] # pyright:ignore[reportArgumentType] # pyrefly:ignore[bad-argument-type] # ty:ignore[invalid-argument-type]
 
     # rename_geometry
     check(assert_type(gdf.rename_geometry("geom"), GeoDataFrame), GeoDataFrame)

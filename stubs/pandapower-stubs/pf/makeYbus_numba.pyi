@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.sparse import csr_array, csr_matrix  # type: ignore[import-untyped]
+from scipy.sparse import csr_array, csr_matrix  # type: ignore[import-untyped] # pyrefly:ignore[untyped-import]
 
 from pandapower._typing import Array1D, Float, Int
 
