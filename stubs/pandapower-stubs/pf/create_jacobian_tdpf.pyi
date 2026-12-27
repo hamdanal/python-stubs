@@ -1,7 +1,7 @@
 from pandapower.auxiliary import pandapowerNet
 
 SIGMA: float
-ALPHA: float
+ALPHA_TDPF: float
 
 def calc_r_theta_from_t_rise(net: pandapowerNet, t_rise_degree_celsius): ...
 def calc_i_square_p_loss(branch, tdpf_lines, g, b, Vm, Va): ...

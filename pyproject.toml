@@ -22,7 +22,7 @@ tests = [
     # pandapower
     "networkx>=3.7",
     "geopandas>=1.2",
-    "pandapower>=3.1.2,<3.5",  # TODO: remove upper bound
+    "pandapower>=3.1.2",
     "types-networkx>=3.7",
 ]
 dev = [
@@ -34,6 +34,12 @@ dev = [
     "ty>=1.5",
     "pyrefly>=1.5",
     { include-group = "tests" },
+]
+
+[tool.uv]
+override-dependencies = [
+    # pandapower sets upper bounds on pandas and numpy
+    { package = { name = "pandapower" }, dependencies = ["pandas", "numpy"] }
 ]
 
 [tool.ruff]

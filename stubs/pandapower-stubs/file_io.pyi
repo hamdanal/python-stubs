@@ -32,8 +32,19 @@ def to_json(
     indent: int | str | None = 2,
     sort_keys: bool = False,
 ) -> str | None: ...
-def from_pickle(filename: SupportsRead[bytes] | StrOrBytesPath, convert: bool = True) -> pandapowerNet: ...
-def from_excel(filename: StrOrBytesPath, convert: bool = True) -> pandapowerNet: ...
+def from_pickle(
+    filename: SupportsRead[bytes] | StrOrBytesPath,
+    convert: bool = True,
+    drop_invalid_geodata: bool = False,
+    ignore_version_conflicts: bool = False,
+) -> pandapowerNet: ...
+def from_excel(
+    filename: StrOrBytesPath,
+    convert: bool = True,
+    add_basic_std_types: bool = True,
+    drop_invalid_geodata: bool = False,
+    ignore_version_conflicts: bool = False,
+) -> pandapowerNet: ...
 def from_json(  # keep inline with pandapower._typing.FromJsonKwds
     filename_or_str: SupportsRead[str] | StrOrBytesPath,
     convert: bool = True,
@@ -47,6 +58,8 @@ def from_json(  # keep inline with pandapower._typing.FromJsonKwds
     drop_invalid_geodata: bool = False,
     omit_tables: Iterable[str] | None = None,
     omit_modules: Iterable[str] | None = None,
+    ignore_version_conflicts: bool = False,
+    skip_checks: bool = False,
 ) -> pandapowerNet: ...
 def from_json_string(
     json_string: str,
@@ -61,5 +74,7 @@ def from_json_string(
     drop_invalid_geodata: bool = False,
     omit_tables: Iterable[str] | None = None,
     omit_modules: Iterable[str] | None = None,
+    ignore_version_conflicts: bool = False,
+    skip_checks: bool = False,
 ) -> pandapowerNet: ...
 def from_json_dict(json_dict: Mapping[str, Any]) -> pandapowerNet: ...

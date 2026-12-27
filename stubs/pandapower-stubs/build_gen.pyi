@@ -11,6 +11,7 @@ def add_element_to_gen(
     element: Literal["ext_grid", "gen", "sgen_controllable", "load_controllable", "storage_controllable", "xward"],
     f: int,
     t: int,
+    sequence: int,
 ) -> None: ...
 def add_q_constraints(
     net: pandapowerNet, element: str, is_element, ppc, f: int, t: int, delta, inverted: bool = False

@@ -5,7 +5,7 @@ import numpy as np
 
 from pandapower._typing import Array1D, Bool, Float, Int, ScalarOrVector
 from pandapower.auxiliary import pandapowerNet
-from pandapower.pp_types import GeneratorType, UnderOverExcitedType
+from pandapower.pp_types import GeneratorType, UnderOverExcitedType, WyeDeltaType
 
 def create_sgen(
     net: pandapowerNet,
@@ -16,13 +16,13 @@ def create_sgen(
     name: str | None = None,
     index: Int | None = None,
     scaling: Float = 1.0,
-    type: Literal["wye", "delta", "motor"] | None = "wye",  # TODO: is "motor" valid here?
+    type: WyeDeltaType | None = None,
     in_service: Bool = True,
     max_p_mw: Float = ...,
     min_p_mw: Float = ...,
     max_q_mvar: Float = ...,
     min_q_mvar: Float = ...,
-    controllable: Bool | float = ...,  # float because default value is nan
+    controllable: Bool | None = None,
     k: Float = ...,
     rx: Float = ...,
     id_q_capability_characteristic: Int | None = None,
@@ -44,13 +44,13 @@ def create_sgens(
     name: ScalarOrVector[str] | None = None,
     index: Collection[Int] | None = None,
     scaling: ScalarOrVector[Float] = 1.0,
-    type: ScalarOrVector[Literal["wye", "delta", "motor"]] | None = "wye",
+    type: ScalarOrVector[WyeDeltaType] | None = "wye",
     in_service: ScalarOrVector[Bool] = True,
     max_p_mw: ScalarOrVector[Float] = ...,
     min_p_mw: ScalarOrVector[Float] = ...,
     max_q_mvar: ScalarOrVector[Float] = ...,
     min_q_mvar: ScalarOrVector[Float] = ...,
-    controllable: ScalarOrVector[Bool] | float = ...,  # float because default value is nan
+    controllable: ScalarOrVector[Bool] | None = None,
     k: ScalarOrVector[Float] = ...,
     rx: ScalarOrVector[Float] = ...,
     id_q_capability_characteristic: ScalarOrVector[Int] | None = None,
